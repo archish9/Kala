@@ -102,7 +102,7 @@ const bundled = await readFile(outfile, 'utf8')
 if (!bundled.startsWith('#!')) await writeFile(outfile, `#!/usr/bin/env node\n${bundled}`)
 await chmod(outfile, 0o755)
 
-for (const dir of ['rules', 'systems', 'surfaces', 'guides', 'catalog']) {
+for (const dir of ['rules', 'systems', 'surfaces', 'guides', 'catalog', 'platform']) {
   await cp(join(repoRoot, 'packages/packs', dir), join(stage, dir), { recursive: true })
 }
 

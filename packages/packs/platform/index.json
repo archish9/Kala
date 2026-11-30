@@ -1,0 +1,3632 @@
+[
+  {
+    "id": "accessibility",
+    "category": "accessibility",
+    "title": "Accessibility Coding Guidelines",
+    "description": "Actionable coding guidelines for building accessible web applications, covering semantic HTML, focus management, forms, media, and testing. Use this skill when auditing or implementing accessibility features, keyboard navigation, or ARIA.",
+    "features": [],
+    "related": [
+      "accessible-generated-content",
+      "color",
+      "typography",
+      "motion"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "This guide provides actionable DOs and DON'Ts for AI coding agents to ensure web applications are accessible to all users, including those using assistive technologies."
+    ],
+    "path": "guides/accessibility/accessibility.md"
+  },
+  {
+    "id": "accessible-error-announcement",
+    "category": "accessibility",
+    "title": "Accessible Error Announcement",
+    "description": "Synchronize programmatic accessibility states (like aria-invalid) with the visual :user-invalid state to ensure screen reader users receive error feedback only after interaction, mirroring the visual experience.",
+    "features": [
+      ":user-valid and :user-invalid"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Standard HTML5 validation provides visual feedback (via `:invalid` or `:user-invalid`), but it doesn't automatically synchronize with accessibility attributes like `aria-invalid`."
+    ],
+    "path": "guides/accessibility/accessible-error-announcement.md"
+  },
+  {
+    "id": "accessible-generated-content",
+    "category": "accessibility",
+    "title": "Accessible generated content",
+    "description": "Use CSS generated content (`::before`/`::after`) in ways that stay accessible, including alternative text for decorative content.",
+    "features": [
+      "Content",
+      "Alt text for generated content"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DON'T use `content` to convey meaningful text (labels, state, instructions) — keep that in the DOM (WCAG F87). The alt text argument is harm reduction for cases where decoration accidentally carries meaning, not a license.",
+      "DON'T use an empty alt text argument for images — they're already presentational by default. E.g. this is wrong: `content: url(cloud.svg) / \"\";`.",
+      "DON'T use the alt text argument to describe emojis unless the description differs from the official emoji name. E.g. don't do `content: \"🎉\" / \"celebration\";`, but `content: \"🎉\" / \"Yay!\";` is fine."
+    ],
+    "path": "guides/accessibility/accessible-generated-content.md"
+  },
+  {
+    "id": "accessible-web-components",
+    "category": "html",
+    "title": "Accessible Web Components",
+    "description": "Make custom elements accessible by default, setting roles and ARIA state via the ElementInternals ARIA mixin, managing focus with delegatesFocus, and keeping ARIA relationships within a single shadow root.",
+    "features": [
+      "ARIA attribute reflection",
+      "Shadow DOM"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "A shadow boundary changes how semantics and ARIA work. Two failures dominate: missing semantics inside the shadow tree, and ARIA references that silently break because they cannot cross shadow roots."
+    ],
+    "path": "guides/html/accessible-web-components.md"
+  },
+  {
+    "id": "accordion",
+    "category": "ui-components",
+    "title": "Accordion",
+    "description": "Build an accordion component with animation, optional exclusive (one-open-at-a-time) behavior, and brand-consistent styling.",
+    "features": [
+      "hidden=\"until-found\"",
+      "interpolate-size",
+      "transition-behavior",
+      "Mutually exclusive <details> elements",
+      ":dir()",
+      "<details>",
+      "::details-content",
+      "Invoker commands"
+    ],
+    "related": [
+      "icons",
+      "animate-to-intrinsic-sizes",
+      "animate-element-entry-exit",
+      "custom-button-actions",
+      "search-hidden-content"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Build accordions from a set of adjacent `details` elements."
+    ],
+    "path": "guides/ui-components/accordion.md"
+  },
+  {
+    "id": "adapt-scrollbar-to-contrast-preferences",
+    "category": "visual-design",
+    "title": "Adapt scrollbar to high-contrast preferences",
+    "description": "Enhance scrollbar visibility for users who prefer high-contrast interfaces",
+    "features": [
+      "scrollbar-color",
+      "prefers-contrast media query"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "Users who enable high-contrast modes in their operating system or browser expect UI elements (like scrollbars) to be extremely legible, often relying on stark foreground-background separation rather than subtle grays or theme colors."
+    ],
+    "path": "guides/visual-design/adapt-scrollbar-to-contrast-preferences.md"
+  },
+  {
+    "id": "anchor-positioning-tab-underline",
+    "category": "ui-behaviors",
+    "title": "Anchor Positioning Tab Underline",
+    "description": "Transition an element seamlessly between two target element positions. For example, moving a selected tab underline between the previously selected tab and the currently selected tab.",
+    "features": [
+      "Anchor positioning",
+      "Anchor positioning animations and transitions",
+      "prefers-reduced-motion media query"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO NOT use position-area, which can not be transitioned.",
+      "MANDATORY: The transition must be wrapped in a prefers-reduced-motion media query to respect user preferences.",
+      "MANDATORY: Provide explicit assistive technology state alongside the visual tab underline"
+    ],
+    "path": "guides/ui-behaviors/anchor-positioning-tab-underline.md"
+  },
+  {
+    "id": "animate-element-entry-exit",
+    "category": "ui-behaviors",
+    "title": "Animate Element Entry and Exit",
+    "description": "Smoothly hide/show elements as they are added/removed from the DOM or as their display values are toggled.",
+    "features": [
+      "@starting-style",
+      "transition-behavior"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use `transition-behavior: allow-discrete` when transitioning `display`. Without it, the element will instantly disappear during exit.",
+      "DO NOT use `allow-discrete` in the `transition` shorthand — it will make older browsers ignore the entire `transition` declaration. Except in use cases where that is desirable, use a separate `transition-behavior: allow-discrete` declarati…",
+      "MANDATORY: Use `@starting-style` for entry animations. Browsers skip transitions on an element's first style update (initial render or `display: none` change) unless this is provided.",
+      "DO NOT: Rely on `@starting-style` for exit animations; it only defines the *starting* point for an entry transition. Exit animations are defined by the transition to the hidden state."
+    ],
+    "path": "guides/ui-behaviors/animate-element-entry-exit.md"
+  },
+  {
+    "id": "animate-to-from-top-layer",
+    "category": "ui-behaviors",
+    "title": "Animate Elements To and From Top Layer",
+    "description": "Animate elements such as dialogs, popovers, and tooltips as they're entering/exiting the top layer.",
+    "features": [
+      "::backdrop",
+      "<dialog>",
+      "overlay",
+      "Popover",
+      "@starting-style",
+      "transition-behavior"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: transition display and overlay for top-layer elements",
+      "MANDATORY: Include `overlay` in your `transition` list for any element moving into or out of the top layer.",
+      "MANDATORY: Use `transition-behavior: allow-discrete` when transitioning `display` and `overlay`.",
+      "DO NOT: Use `allow-discrete` in the `transition` shorthand — it will make older browsers ignore the entire `transition` declaration. Except in use cases where that is desirable, use a separate `transition-behavior: allow-discrete` declarat…",
+      "MANDATORY: Respect user preferences for reduced motion by applying transforms only inside `@media (prefers-reduced-motion: no-preference)` and shortening the transition duration inside `@media (prefers-reduced-motion: reduce)`, so users wh…",
+      "DO NOT: Use `@starting-style` for exit animations; exit animations are defined by the transition to the base (closed) state."
+    ],
+    "path": "guides/ui-behaviors/animate-to-from-top-layer.md"
+  },
+  {
+    "id": "animate-to-intrinsic-sizes",
+    "category": "css",
+    "title": "Animate to Intrinsic Sizes",
+    "description": "Smoothly animate interactive components (like accordions, menus, and expanding cards) to and from their natural dimensions.",
+    "features": [
+      "calc-size()",
+      "interpolate-size"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Transitions to intrinsic keywords are disabled by default for compatibility",
+      "MANDATORY Copy-Paste Safety: Disable sizing animations for sensitive users",
+      "MANDATORY Accessibility Synchronization: Ensure elements collapsed to zero dimensions are removed from the assistive technology tree, and sync aria-expanded states on triggers."
+    ],
+    "path": "guides/css/animate-to-intrinsic-sizes.md"
+  },
+  {
+    "id": "animated-select-picker",
+    "category": "forms",
+    "title": "Animated Select Picker",
+    "description": "Create a custom select component whose dropdown is animated. For example, the menu fades or slides into view, or the options animate upon selection.",
+    "features": [
+      "Customizable <select>"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Decorative inline SVGs MUST set aria-hidden=\"true\" to prevent redundant screen reader announcement",
+      "MANDATORY: Provide multiple indicators (e.g. bold font and distinct background) for the checked state to avoid color-only state communication",
+      "DO use `@starting-style` when you need animations to trigger exactly when an element transitions from `display: none` to visible.",
+      "DO NOT use `allow-discrete` in the `transition` shorthand — it will make older browsers ignore the entire `transition` declaration. Except in use cases where that is desirable, use a separate `transition-behavior: allow-discrete` declarati…",
+      "DO NOT use ad-hoc scroll locking. Top-layer elements managed by ‘base-select’ should allow natural backdrop dismiss behaviors.",
+      "DO NOT set `overflow: hidden` on `::picker(select)`. The picker must stay scrollable so that options that don't fit in the available space, for example at high zoom or in a short viewport, can still be reached."
+    ],
+    "path": "guides/forms/animated-select-picker.md"
+  },
+  {
+    "id": "app-menus",
+    "category": "ui-components",
+    "title": "Build an application menu bar",
+    "description": "Build an application menu bar where several top-level menus (such as File, Edit, and View) act as a single keyboard stop and switch between each other on hover or arrow keys.",
+    "features": [
+      "Popover",
+      "Invoker commands",
+      "Anchor positioning",
+      "focusgroup",
+      ":has()"
+    ],
+    "related": [
+      "menu"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "An application menu bar (File, Edit, View, Help) is a row of menus that behaves as one widget: one `Tab` stop, `ArrowLeft` and `ArrowRight` move between menus, focusing a menu title shows its menu, and once one menu is open, pointing at an…"
+    ],
+    "path": "guides/ui-components/app-menus.md"
+  },
+  {
+    "id": "atrule-support-conditionals",
+    "category": "css",
+    "title": "Conditionally Apply CSS Based on At-Rule Support",
+    "description": "Conditionally apply certain CSS rules or declarations only if a certain at-rule is supported by the browser.",
+    "features": [
+      "at-rule()"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Use `@supports at-rule(@<at-rule name>) {…}` to conditionally apply certain CSS rules or declarations only if a certain at-rule is supported by the browser. This can contain entire rules, or be used in conjunction with CSS nesting to condi…"
+    ],
+    "path": "guides/css/atrule-support-conditionals.md"
+  },
+  {
+    "id": "autofill-address-form",
+    "category": "forms",
+    "title": "Build an address form that follows best practice",
+    "description": "Build an address form with correct autocomplete attributes and autofill support.",
+    "features": [
+      "<input>"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Create a form that makes it as easy as possible for users to enter address data on desktop and mobile. Ensure the form makes the most of built-in browser features for autofill, validation and data entry constraints."
+    ],
+    "path": "guides/forms/autofill-address-form.md"
+  },
+  {
+    "id": "autofill-highlight-inputs",
+    "category": "forms",
+    "title": "Customize the styling of autofilled form fields",
+    "description": "Customize the styling of form fields that have been autofilled and not edited by the user",
+    "features": [
+      ":autofill",
+      "Text stroke and fill  (compatibility prefixes)"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Use the CSS `:autofill` pseudo-class to replace the browser's default highlight for autofilled `<input>`, `<select>`, and `<textarea>` elements. It matches fields filled by the browser or by the user picking an autofill suggestion, and sto…"
+    ],
+    "path": "guides/forms/autofill-highlight-inputs.md"
+  },
+  {
+    "id": "autofill-payment-form",
+    "category": "forms",
+    "title": "Build a payment form that follows best practice",
+    "description": "Build a payment form that collects card details with correct autocomplete values and autofill support.",
+    "features": [
+      "enterkeyhint",
+      "Email, telephone, and URL <input> types",
+      "inputmode"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "DO NOT use type=\"number\" — it adds increment/decrement controls and strips leading zeros",
+      "MANDATORY: Place format hints above the input so autocomplete popovers or virtual keyboards do not obscure them during editing"
+    ],
+    "path": "guides/forms/autofill-payment-form.md"
+  },
+  {
+    "id": "autofill-sign-in-form",
+    "category": "forms",
+    "title": "Build a sign-in form that follows best practice",
+    "description": "Build a sign-in form with correct autocomplete values and autofill support.",
+    "features": [
+      "autocorrect",
+      "Email, telephone, and URL <input> types",
+      "inputmode"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use `autocomplete=\"current-password\"` for the password input in a sign-in form. This tells the browser that you want it to use the current password that it has stored for the site.",
+      "MANDATORY: Add the `required` attribute to both email and password fields. Modern browsers automatically prompt and set focus for missing data."
+    ],
+    "path": "guides/forms/autofill-sign-in-form.md"
+  },
+  {
+    "id": "autofill-sign-up-form",
+    "category": "forms",
+    "title": "Build a sign-up form that follows best practice",
+    "description": "Build a sign-up form with correct autocomplete values and autofill support.",
+    "features": [
+      "autocorrect",
+      "Email, telephone, and URL <input> types",
+      "inputmode"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "Use cross-platform browser features to build sign-up forms that are secure, accessible and easy to use."
+    ],
+    "path": "guides/forms/autofill-sign-up-form.md"
+  },
+  {
+    "id": "batch-analytics-events",
+    "category": "performance",
+    "title": "Debounce and batch multiple analytics events",
+    "description": "Debounce and batch multiple analytics, telemetry, and Core Web Vitals events together in a single beacon to minimize network contention and reduce server load, while still delivering real-time updates.",
+    "features": [
+      "fetchLater",
+      "AbortController and AbortSignal"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `fetchLater()` with the `activateAfter` option set to batch multiple analytics events that occur within close proximity of each other.",
+      "DO use an `AbortController` to cancel the pending fetch in cases where a new analytics event occurs.",
+      "DO check to ensure you do not batch too many events together and exceed the `fetchLater()` quota (currently roughly 64KB per origin).",
+      "DO wrap calls to `fetchLater()` in a `try/catch` to handle quota errors.",
+      "DO feature detect the presence of `fetchLater()` on `globalThis` and implement a fallback strategy for browsers that don't support the API.",
+      "DO NOT use a `ReadableStream` object for the request body, as that will error."
+    ],
+    "path": "guides/performance/batch-analytics-events.md"
+  },
+  {
+    "id": "brand-consistent-forms",
+    "category": "forms",
+    "title": "Brand-Consistent Forms",
+    "description": "Match checkboxes, radio buttons, range sliders, and progress bars to your site's color palette without replacing them with custom components.",
+    "features": [
+      "accent-color"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `accent-color` to easily theme form controls to match your brand.",
+      "DO NOT blindly trust the browser to handle contrast. While browsers are supposed to automatically determine an eligible contrast color, known bugs in implementations like Safari (WebKit bug 244233) and Android Chrome (Chromium bug 34350316…",
+      "DO combine `accent-color` with `color-scheme: light dark` to ensure form controls look good in both light and dark themes.",
+      "DO NOT use a color that is too close to the background color, even though browsers try to guarantee contrast, it's best to provide a color with good base contrast (at least `3:1` with the background color).",
+      "DO NOT assume `accent-color` works on all form elements. Currently, it only tints `checkbox`, `radio`, `range`, and `progress` elements."
+    ],
+    "path": "guides/forms/brand-consistent-forms.md"
+  },
+  {
+    "id": "branded-select-styling",
+    "category": "forms",
+    "title": "Branded Select Styling",
+    "description": "Create custom select elements whose button, picker, arrow icon, and checkmark all seamlessly match your brand or design system's typography, colors, spacing, and border treatments.",
+    "features": [
+      "Customizable <select>"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `appearance: base-select` when your design system requires high-fidelity, visual consistency across all form controls that cannot be achieved with standard cross-browser select overrides.",
+      "DO NOT use this if you rely on the operating system's native picker experience (e.g., the standard scroll wheel picker on iOS devices). Opting into `base-select` opts out of native mobile UI controls in favor of web-rendered top-layer menu…",
+      "DO verify that color contrast meets WCAG standards (at least `3:1` with the background color). The customizable picker allows you to set ad-hoc colors, but you are responsible for ensuring text remains legible against custom backgrounds."
+    ],
+    "path": "guides/forms/branded-select-styling.md"
+  },
+  {
+    "id": "breadcrumbs",
+    "category": "ui-components",
+    "title": "Build breadcrumbs",
+    "description": "Build a breadcrumb trail that shows the user's location within a site hierarchy and lets them navigate to ancestor pages.",
+    "features": [
+      "border-shape",
+      "corner-shape",
+      "sibling-count() and sibling-index()",
+      "Forced colors",
+      ":focus-visible",
+      "clip-path",
+      "Logical properties"
+    ],
+    "related": [
+      "icons",
+      "menu",
+      "single-line-overflow"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Breadcrumbs show where the user is in a site hierarchy and link to each ancestor page."
+    ],
+    "path": "guides/ui-components/breadcrumbs.md"
+  },
+  {
+    "id": "break-up-long-tasks",
+    "category": "performance",
+    "title": "Break Up Long Tasks",
+    "description": "Break up heavy synchronous processing (complex computations and/or long loops) or DOM updates to improve Interaction to Next Paint (INP) responsiveness and let the browser handle user input and repaint the screen.",
+    "features": [
+      "Scheduler API"
+    ],
+    "related": [
+      "schedule-tasks-by-priority"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Yield to the main thread periodically to keep the UI",
+      "MANDATORY: Yield to the main thread periodically to keep the UI responsive."
+    ],
+    "path": "guides/performance/break-up-long-tasks.md"
+  },
+  {
+    "id": "browser-ui-theming",
+    "category": "visual-design",
+    "title": "Theming browser-generated UI",
+    "description": "Theme browser-generated UI such as text selection, scrollbars, form controls, and pickers with CSS instead of re-creating it with custom elements.",
+    "features": [
+      "::selection",
+      "user-select",
+      "accent-color",
+      "color-scheme",
+      "scrollbar-color",
+      "scrollbar-width",
+      ":user-valid and :user-invalid",
+      ":placeholder-shown",
+      "::placeholder",
+      "field-sizing",
+      "resize (CSS property)",
+      "Customizable <select>",
+      "appearance",
+      ":has()",
+      "::file-selector-button"
+    ],
+    "related": [
+      "branded-select-styling"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DON'T apply `user-select: none` to content text — breaks copy-paste, translation tools, and AT \"read from here\" gestures. Limit it to chrome (drag handles, toolbars, redundant button labels).",
+      "DON'T use the `scrollbar-width` with any value other than `auto`, unless another accessible option is provided to scroll content. Although `scrollbar-width: thin` does provide a thumb, the target size of the thumb will be too small for som…"
+    ],
+    "path": "guides/visual-design/browser-ui-theming.md"
+  },
+  {
+    "id": "calculate-total-foreground-time",
+    "category": "performance",
+    "title": "Calculate total foreground time",
+    "description": "Calculate the total time a user actually spent viewing a page, excluding periods when the tab was in the background.",
+    "features": [
+      "Page visibility state performance entries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: You must query the `visibility-state` performance entries to calculate the true foreground time.",
+      "MANDATORY: Query the visibility-state entries from the performance timeline."
+    ],
+    "path": "guides/performance/calculate-total-foreground-time.md"
+  },
+  {
+    "id": "calculate-with-intrinsic-sizes",
+    "category": "css",
+    "title": "Calculate With Intrinsic Sizes",
+    "description": "Calculate the size of an element based on its intrinsic size, while ensuring it fits within given design constraints.",
+    "features": [
+      "calc-size()",
+      "interpolate-size"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Provide a Fallback: Always declare a standard sizing keyword or length immediately before the property using `calc-size()` to ensure the layout remains functional in unsupported browsers.",
+      "MANDATORY: Always provide a fallback for browsers that do not support calc-size()",
+      "MANDATORY: The `size` keyword is not valid within the first argument (`<calc-size-basis>`) itself. It is a local variable that only exists to refer back to the basis from within the second argument (`<calc-sum>`).",
+      "MANDATORY: `calc-size()` only allows a single intrinsic size value (the basis) in each calculation. You cannot mix intrinsic sizing keywords in the same `calc-size()` call.",
+      "MANDATORY: Use `interpolate-size: allow-keywords`: For simple animations to or from intrinsic sizes (e.g., `height: 0` to `height: auto`) without any mathematical modifications. This is the required approach for simple keyword interpolatio…",
+      "MANDATORY: Fallback value for closed state"
+    ],
+    "path": "guides/css/calculate-with-intrinsic-sizes.md"
+  },
+  {
+    "id": "card",
+    "category": "ui-components",
+    "title": "Build a Card",
+    "description": "Build a card component that adapts its presentation to its own available space and contents.",
+    "features": [
+      ":has()",
+      "Container queries (size)",
+      "Subgrid"
+    ],
+    "related": [
+      "css-layout",
+      "custom-select-picker-layouts"
+    ],
+    "baseline": "unknown",
+    "hub": false,
+    "essentials": [
+      "A card groups one related piece of content or one choice. It is a visual pattern, not a fixed semantic or interaction model, so preserve the content's meaning and use the native interaction that matches its purpose."
+    ],
+    "path": "guides/ui-components/card.md"
+  },
+  {
+    "id": "carousel",
+    "category": "ui-components",
+    "title": "Build a carousel",
+    "description": "Build a carousel component that displays a set of items in a horizontal or vertical layout.",
+    "features": [
+      "Scroll snap",
+      "scroll-behavior",
+      "overscroll-behavior",
+      "scrollend",
+      "Scroll snap events",
+      "Scroll-driven animations",
+      "sibling-count() and sibling-index()"
+    ],
+    "related": [
+      "carousel-snap-highlights",
+      "scroll-progress-indicator",
+      "carousel-slide-effects",
+      "scroll-snap-state-sync"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Build a carousel for a finite set of related items. Use native scrolling and CSS scroll snap as the foundation; add HTML previous/next and marker controls, with a small script for wiring them and for status updates. This keeps content and …"
+    ],
+    "path": "guides/ui-components/carousel.md"
+  },
+  {
+    "id": "carousel-slide-effects",
+    "category": "ui-atoms",
+    "title": "Build Carousel Slide Effects",
+    "description": "Create a carousel of slides with images or other visual elements, where each slide animates as they enter/center/exit their scroller. For example, the slides may fade-in/fade-out, rotate, get bigger or smaller, etc.",
+    "features": [
+      "Scroll-driven animations",
+      "Scroll snap"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO include feature detection: Not all browsers support scroll-driven animations. Use `@supports ((animation-timeline: view()) and (animation-range: entry))` to check for support and provide a fallback for browsers that don't support it.",
+      "DO NOT use the `scroll-timeline-polyfill` package for the fallback strategy as it is not feature complete and has a lot of known issues.",
+      "DO respect user preferences: Some users prefer to have less motion on the web. Use the `prefers-reduced-motion` media query to disable or reduce your animations for these users.",
+      "DO try to animate only performant CSS properties: For the smoothest animations, stick to animating properties that can be handled by the browser's compositor thread, such as `transform` and `opacity`. Animating other properties like `width…",
+      "DO use the correct declaration order: When using the `animation` shorthand property, declare `animation-timeline` and `animation-range` *after* it to prevent the shorthand from resetting the timeline.",
+      "DO use a CSS `<dashed-ident>` for the name (e.g. `view-timeline: --my-custom-name`)"
+    ],
+    "path": "guides/ui-atoms/carousel-slide-effects.md"
+  },
+  {
+    "id": "carousel-snap-highlights",
+    "category": "ui-behaviors",
+    "title": "Carousel Snap Highlights",
+    "description": "Visually highlight the currently snapped non-interactive item in scroll-snapping carousels, galleries, or full-page swipe experiences. For example, expanding a card when snapped, or revealing hidden content.",
+    "features": [
+      "Container scroll-state queries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Enable scroll snapping on the container",
+      "MANDATORY: Establish this element as a scroll-state query container",
+      "MANDATORY: Wrap the styles in ` @media (prefers-reduced-motion: no-preference)` to only show the effect to users who have not requested reduced motion. Depending on your use case, you may retain portions of the effect, but in this case, th…",
+      "MANDATORY Copy-Paste Safety: Disable highlight scaling/flashing for motion sensitive users",
+      "DON'T use `scroll-state` as a way to have people select an option."
+    ],
+    "path": "guides/ui-behaviors/carousel-snap-highlights.md"
+  },
+  {
+    "id": "checkbox",
+    "category": "ui-components",
+    "title": "Styling Checkboxes",
+    "description": "Style checkboxes, including custom icons, layout, colors, check/uncheck animations, while preserving native functionality and accessibility.",
+    "features": [
+      "accent-color",
+      ":indeterminate",
+      "Individual transform properties",
+      "Masks"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `:focus-visible` rather than `:focus` to style focus indicators on custom checkboxes so a distinct outline appears for keyboard navigation without showing on pointer clicks.",
+      "DO NOT use `outline: none` or hide focus indicators on checkboxes.",
+      "DO ensure the contrast of focus indicators has a contrast of at least `3:1` with the background color",
+      "DO ensure the color for the checked and indeterminate state has a contrast of at least `3:1` with the background color",
+      "DO ensure the checkbox or its wrapping `<label>` provides an interactive hit target of at least `44px x 44px` while keeping the visual checkbox box sized in relative units:",
+      "DO provide a `:disabled` style variant that lowers opacity and sets `cursor: not-allowed` to convey inactive states clearly."
+    ],
+    "path": "guides/ui-components/checkbox.md"
+  },
+  {
+    "id": "child-state-based-styling",
+    "category": "css",
+    "title": "Child State Based Styling",
+    "description": "Build a component that changes its styling based on the state of one of its child elements. For example, a component that renders in light or dark mode based on whether a theme toggle is checked (or not).",
+    "features": [
+      ":has()",
+      ":not()"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: You must use the `:has()` selector on the container element to detect the specific state (e.g., `:checked`, `:focus`, `:invalid`) of its interactive child element.",
+      "MANDATORY: Target the container and use :has() to check the descendant's state",
+      "MANDATORY: When implementing a fallback for critical features, you must use `@supports not selector(:has(*))` in your CSS to define a traditional class-based fallback. If the critical state change relies on user interaction, you must also …"
+    ],
+    "path": "guides/css/child-state-based-styling.md"
+  },
+  {
+    "id": "color",
+    "category": "visual-design",
+    "title": "Color",
+    "description": "Color guidance for the web, including contrast requirements, light and dark color schemes, Forced Colors Mode, and generating tints and shades from a base color.",
+    "features": [
+      "prefers-color-scheme media query",
+      "color-scheme",
+      "prefers-contrast media query",
+      "Forced colors",
+      "System colors",
+      "color-mix()",
+      "Oklab and OkLCh",
+      "Lab and LCH",
+      "Relative colors"
+    ],
+    "related": [
+      "dark-mode"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "**Don't use color alone to indicate the presence of a user interface component or its state**: Use iconography and/or shape to help differentiate. Do not denote success/errors ONLY with color. Use icons or text (WCAG 1.4.1 Use of Color)."
+    ],
+    "path": "guides/visual-design/color.md"
+  },
+  {
+    "id": "complex-shapes",
+    "category": "visual-design",
+    "title": "Complex Shapes",
+    "description": "Clip elements and their content to any free-form shape, like a symbol, brush stroke, or organic texture for more expressive designs.",
+    "features": [
+      "Masks",
+      "SVG"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "To clip elements to complex, free-form shapes like brush strokes or organic textures, use CSS Masking (`mask-image`). While `clip-path` is excellent for geometric shapes or vector paths, `mask-image` allows you to use images (like PNGs wit…"
+    ],
+    "path": "guides/visual-design/complex-shapes.md"
+  },
+  {
+    "id": "component-specific-light-dark-theme",
+    "category": "ui-atoms",
+    "title": "Component-specific light/dark themes",
+    "description": "Force certain elements to be in light mode or dark mode (e.g. code blocks, media players, etc) independently of the page's color-scheme.",
+    "features": [
+      "color-scheme",
+      "light-dark()"
+    ],
+    "related": [
+      "dark-mode"
+    ],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Do not set `color-scheme` on elements without a background, as that risks mixing background and text color pairs from different color-schemes, resulting in unreadable text.",
+      "DO use registered `<color>` properties for the *opposite* use case: when you deliberately want to snapshot the ancestor's resolved color and prevent it from re-resolving under the descendant's `color-scheme`. For example, capturing the pag…",
+      "DO use the media query to switch custom properties on `:root` or `html`",
+      "MANDATORY: Fallback for browsers without light-dark support",
+      "MANDATORY: Automatically adapt native UI to user system preferences"
+    ],
+    "path": "guides/ui-atoms/component-specific-light-dark-theme.md"
+  },
+  {
+    "id": "conditional-async-dependencies",
+    "category": "performance",
+    "title": "Conditional Async Dependencies",
+    "description": "Conditionally load or initialize async dependencies (such as importing polyfills for missing web features) without requiring complex orchestration across all of a page's script dependencies.",
+    "features": [
+      "Top-level await"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Prefer checking HTMLElement.prototype over window or document",
+      "MANDATORY: Because conditionally-load-polyfill.js uses top-level await,",
+      "MANDATORY: You must structure your module graph so the top-level `await` module is imported from a single entry point and completes before downstream modules evaluate:",
+      "DO NOT place sibling static imports in an entry file (for example, `import './conditionally-load-polyfill.js'; import './app.js';`). Per the ECMAScript module evaluation specification, top-level `await` only suspends the parent module that…",
+      "DO NOT import the top-level `await` module from multiple sibling modules simultaneously (for example, having both `a.js` and `b.js` statically import `./conditionally-load-polyfill.js`). While [Safari 27 fixed WebKit's module loader](https…",
+      "MANDATORY: Chain dynamic imports with top-level await when bootstrapping separate"
+    ],
+    "path": "guides/performance/conditional-async-dependencies.md"
+  },
+  {
+    "id": "consistent-cross-document-transitions",
+    "category": "ui-behaviors",
+    "title": "Consistent Cross-Document Transitions",
+    "description": "Ensure critical page state is loaded and stable before initiating a cross-document view transition. This means critical CSS styles are loaded and applied, critical JavaScript is loaded and run, and the HTML visible for the user's initial view of the page has been parsed before the transition runs.",
+    "features": [
+      "blocking=\"render\"",
+      "<link rel=\"expect\">",
+      "Cross-document view transitions"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Opt in to cross-document view transitions with the `@view-transition` CSS at-rule on both pages.",
+      "MANDATORY: Ensure critical stylesheets are in the `<head>`. Stylesheets in the `<head>` are render-blocking by default. Dynamically injected stylesheets require explicit `blocking=\"render\"`.",
+      "DO use `blocking=\"render\"` on `<script>` elements that must execute before the transition animates (e.g., scripts that apply a theme or affect the layout).",
+      "DO use `<link rel=\"expect\" href=\"#element-id\" blocking=\"render\">` to block rendering until above-the-fold content has been parsed. This applies to all transition types: full-page cross-fades (to avoid animating to a blank page), morph anim…",
+      "DO NOT block rendering on non-critical content. Only block on resources and elements that affect the initial viewport. Blocking on too much content delays the transition and degrades perceived performance.",
+      "MANDATORY: Both the source and destination pages must include the `@view-transition` at-rule. Without this, no cross-document transition occurs."
+    ],
+    "path": "guides/ui-behaviors/consistent-cross-document-transitions.md"
+  },
+  {
+    "id": "content-based-styling",
+    "category": "css",
+    "title": "Content Based Styling",
+    "description": "Build a component that changes its layout based on whether it contains specific child elements (or not). For example, if the component contains an image, use a multi-column layout, otherwise default to a single-column layout.",
+    "features": [
+      ":has()",
+      ":not()"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: You must use the `:has()` selector on the container element to detect the presence of specific child content.",
+      "MANDATORY: Target the container and use :has() to check for the descendant",
+      "MANDATORY: When implementing a fallback for critical layouts, you must use `@supports not selector(:has(*))` in your CSS to define a traditional class-based fallback (e.g., `.has-image`)."
+    ],
+    "path": "guides/css/content-based-styling.md"
+  },
+  {
+    "id": "content-first-noise-reduction",
+    "category": "user-experience",
+    "title": "Maximize content and reduce noise",
+    "description": "Maximize content and reduce noise by removing blocking popups, keeping persistent navigation compact, and moving secondary content behind on-demand disclosure.",
+    "features": [
+      "Popover",
+      "<details>",
+      "Invoker commands",
+      "Container scroll-state queries"
+    ],
+    "related": [
+      "shrinking-header-on-scroll",
+      "viewport-aware-dropdowns",
+      "declarative-dialog-popover-control",
+      "navigation-drawer"
+    ],
+    "baseline": "limited",
+    "hub": true,
+    "essentials": [
+      "DO NOT open newsletter modals, interstitials, or full-screen promos when the page loads. Where possible, remove banners and unrelated content that compete with the main content.",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype."
+    ],
+    "path": "guides/user-experience/content-first-noise-reduction.md"
+  },
+  {
+    "id": "context-menu",
+    "category": "ui-components",
+    "title": "Context Menu",
+    "description": "Build a context menu component that displays a list of options or actions for interacting with an element or specific context (e.g. by right clicking).",
+    "features": [
+      "Popover",
+      "Anchor positioning",
+      "focusgroup",
+      "Invoker commands",
+      "ToggleEvent source"
+    ],
+    "related": [
+      "menu"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use showPopover({source}) to establish the implicit anchor.",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype."
+    ],
+    "path": "guides/ui-components/context-menu.md"
+  },
+  {
+    "id": "contrast-color",
+    "category": "visual-design",
+    "title": "Ensure text readability with dynamic background colors",
+    "description": "Select a readable text color with sufficient contrast on a dynamic background color.",
+    "features": [
+      "contrast-color()",
+      "Relative colors",
+      "Text stroke and fill  (compatibility prefixes)",
+      "paint-order",
+      "SVG filters"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Set the `color` property using the `contrast-color()` function, passing the background color (or its custom property) as the argument.",
+      "MANDATORY: Dynamic contrasting color",
+      "DO NOT: Use `contrast-color()` for `background-color`. It is specifically designed for foreground colors (like text or borders) to contrast against a given background color.",
+      "DO NOT: Hard-code a separate text color for each interaction state when the background is dynamic. Doing so reintroduces the very mismatch `contrast-color()` exists to prevent."
+    ],
+    "path": "guides/visual-design/contrast-color.md"
+  },
+  {
+    "id": "copy-button",
+    "category": "ui-components",
+    "title": "Copy button",
+    "description": "Build a copy button that copies text from arbitrary elements to the clipboard.",
+    "features": [
+      "Invoker commands",
+      "Async clipboard",
+      "Popover",
+      "prefers-reduced-motion media query",
+      "Logical properties",
+      ":focus-within",
+      "Interaction media queries"
+    ],
+    "related": [
+      "icons"
+    ],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO NOT hide the popover when the copy feedback timeout ends: a keyboard user's focus is on its button, and hiding it drops focus to the page, so the next `Tab` starts from the top. If `Escape` hides it while focus is inside, first move foc…",
+      "DO NOT add `aria-hidden`, `inert` or `hidden` to the button to \"hide\" it, and do not toggle them on hover. Screen reader users (VoiceOver included) must be able to reach it with no hover, and focus moving onto it (including a screen reader…",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype."
+    ],
+    "path": "guides/ui-components/copy-button.md"
+  },
+  {
+    "id": "cross-document-transitions",
+    "category": "ui-behaviors",
+    "title": "Cross-Document Transitions",
+    "description": "Create smooth, seamless transitions between full page navigations, such as cross-fades, custom reveal effects, or morphing of content from one page to the next.",
+    "features": [
+      "View transitions",
+      "Cross-document view transitions",
+      "Navigation API"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Cross-document view transitions allow you to create smooth, app-like transitions between different pages of a Multi-Page Application (MPA). By default, the browser performs a cross-fade, but you can customize this to match your site's aest…"
+    ],
+    "path": "guides/ui-behaviors/cross-document-transitions.md"
+  },
+  {
+    "id": "css",
+    "category": "css",
+    "title": "CSS: Modern Architecture",
+    "description": "Action-oriented guidelines for modern CSS architecture, including the cascade, selectors, scoping, nesting, and design tokens. Use this guide when authoring styles or managing design systems.",
+    "features": [
+      "currentColor",
+      "inherit",
+      "initial",
+      "unset",
+      "revert",
+      "em unit",
+      "Container queries (size)",
+      "Logical properties",
+      "Cascade layers",
+      ":where()",
+      ":is()",
+      ":has()",
+      ":nth-child() of <selector>",
+      "@scope",
+      "Nesting",
+      "Custom properties",
+      "Popover",
+      "corner-shape",
+      "border-radius"
+    ],
+    "related": [
+      "child-state-based-styling",
+      "content-based-styling",
+      "accessibility",
+      "dark-mode",
+      "component-specific-light-dark-theme",
+      "color",
+      "browser-ui-theming",
+      "responsive-design",
+      "typography",
+      "visual-effects",
+      "motion",
+      "performance",
+      "accessible-generated-content"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DO use `:has()` to style parents based on child state instead of managing classes in JS (e.g. `label:has(:checked)` instead of a manual `label.has-checked` class) For more information, see the guides at `child-state-based-styling` (see `pl…",
+      "DO NOT nest `:has()` or use pseudo-elements inside it (browser API limitation)",
+      "DO NOT duplicate CSS rules to provide fallbacks for pseudo-classes that may not be supported — use `:is()` or `:where()` instead and take advantage of their forgiving parsing rules.",
+      "DO NOT use global resets (styles on `*`) as they cannot be overridden by web components or lower-priority cascade layers (without `!important`). Instead, apply reset styles to specific element types and/or conditions.",
+      "DO NOT specify nontrivial styling values inline. E.g. `background: transparent` or `padding: 0` is ok, but `background: #f06` or `padding: .3em` are not."
+    ],
+    "path": "guides/css/css.md"
+  },
+  {
+    "id": "css-layout",
+    "category": "css",
+    "title": "CSS Layouts and Responsive Design",
+    "description": "Modern CSS layouts such as flexbox, grid, subgrid, container queries, anchor positioning, and intrinsic sizing. Use this skill when architecting responsive UI components or page layouts.",
+    "features": [
+      "Flexbox",
+      "flex-wrap: balance",
+      "Grid",
+      "Subgrid",
+      "Container queries (size)",
+      "<dialog>",
+      "Popover",
+      "Anchor positioning",
+      "scrollbar-gutter",
+      "line-clamp",
+      "Small, large, and dynamic viewport units",
+      "Grid lanes",
+      "aspect-ratio",
+      "Logical properties"
+    ],
+    "related": [
+      "css",
+      "calculate-with-intrinsic-sizes",
+      "size-aware-styling",
+      "fluid-scaling",
+      "declarative-dialog-popover-control",
+      "position-aware-tooltips",
+      "viewport-aware-dropdowns",
+      "anchor-positioning-tab-underline",
+      "single-line-overflow",
+      "overflow-clipping-control",
+      "swipe-to-reveal",
+      "customize-scrollbar-color-and-thickness",
+      "dark-mode",
+      "adapt-scrollbar-to-contrast-preferences",
+      "responsive-design"
+    ],
+    "baseline": "limited",
+    "hub": true,
+    "essentials": [
+      "1. [1 Fundamentals](#1-fundamentals) 1. [Which layout mode to use?](#11-which-layout-mode-to-use) 2. [Working principles](#12-working-principles) 2. [2 Flexbox](#2-flexbox) 3. [3 Grid and subgrid](#3-grid-and-subgrid) 1. [Code example: gri…"
+    ],
+    "path": "guides/css/css-layout.md"
+  },
+  {
+    "id": "custom-button-actions",
+    "category": "ui-behaviors",
+    "title": "Custom Button Actions",
+    "description": "Declaratively connect a button to any element to trigger custom, application-specific actions using declarative button commands, invoker commands, button commands, custom commands, or declarative toggle actions.",
+    "features": [
+      "Invoker commands"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "The Invoker Commands API allows buttons to trigger actions on target elements declaratively using HTML attributes. This approach reduces the need for manual event listeners and decouples the UI from implementation details. For custom, appl…"
+    ],
+    "path": "guides/ui-behaviors/custom-button-actions.md"
+  },
+  {
+    "id": "custom-elements",
+    "category": "html",
+    "title": "Custom Elements",
+    "description": "Define, register, and manage the lifecycle of autonomous custom elements, covering constructor rules, lifecycle callbacks, upgrade timing, attribute/property reflection, and naming conventions.",
+    "features": [
+      "Autonomous custom elements"
+    ],
+    "related": [
+      "accessible-web-components",
+      "styling-web-components"
+    ],
+    "baseline": "unknown",
+    "hub": false,
+    "essentials": [
+      "A custom element is a class registered against a tag name via `customElements.define()`. Registration and basic lifecycle are well understood; the rules below target the parts routinely implemented incorrectly."
+    ],
+    "path": "guides/html/custom-elements.md"
+  },
+  {
+    "id": "custom-select-picker-layouts",
+    "category": "forms",
+    "title": "Custom Select Picker Layouts",
+    "description": "Create custom select pickers whose options are positioned in unique or interesting ways, rather than the traditional stacked list of options.",
+    "features": [
+      "Customizable <select>"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "The CSS property `appearance: base-select` unlocks the ability to style a `<select>` element and its picker (via `::picker(select)`) like regular HTML elements. Combined with modern CSS layout techniques like Grid or Flexbox, you can break…"
+    ],
+    "path": "guides/forms/custom-select-picker-layouts.md"
+  },
+  {
+    "id": "customize-scrollbar-color-and-thickness",
+    "category": "visual-design",
+    "title": "Customize the color or thickness of a scrollbar",
+    "description": "Customize the color or thickness of a scrollbar",
+    "features": [
+      "scrollbar-color",
+      "scrollbar-width"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "You can customize the appearance of scrollbars using the standard CSS properties `scrollbar-color` and `scrollbar-width`."
+    ],
+    "path": "guides/visual-design/customize-scrollbar-color-and-thickness.md"
+  },
+  {
+    "id": "dark-mode",
+    "category": "visual-design",
+    "title": "Dark mode",
+    "description": "Implement dark mode support in a way that respects the user's light/dark theme preference and adapts browser UI (e.g. scrollbars, form controls, etc)",
+    "features": [
+      "color-scheme",
+      "prefers-color-scheme media query",
+      "light-dark()",
+      "light-dark() image values",
+      "image()",
+      "scrollbar-color",
+      "accent-color"
+    ],
+    "related": [
+      "dark-mode-toggle",
+      "component-specific-light-dark-theme"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: To help prevent a \"flash of un-themed content\" (FOUC), place a `<meta>` tag in your `<head>` to ensure the browser knows which themes you support before it even starts rendering. While this `<meta>` tag helps to avoid FOUC by se…",
+      "MANDATORY: Declare support for both light and dark themes",
+      "MANDATORY: Apply the `color-scheme` property to the `html` element or the `:root` pseudo-class. Browsers specifically look to the root element to determine the theme for the entire viewport—including the root scrollbars and the initial \"ca…",
+      "MANDATORY: Apply color-scheme to :root or html for viewport-wide theming",
+      "MANDATORY: Automatically adapt native UI to user system preferences",
+      "DO use the media query to switch custom properties on `:root` or `html`"
+    ],
+    "path": "guides/visual-design/dark-mode.md"
+  },
+  {
+    "id": "dark-mode-toggle",
+    "category": "ui-components",
+    "title": "Dark mode toggles",
+    "description": "Build a dark mode toggle component that allows users to override their system color scheme preference for the current site.",
+    "features": [
+      "color-scheme",
+      "prefers-color-scheme media query",
+      "light-dark()",
+      ":has()"
+    ],
+    "related": [
+      "dark-mode",
+      "selector-atrule-combinations"
+    ],
+    "baseline": "unknown",
+    "hub": false,
+    "essentials": [
+      "DO NOT hardcode `color-scheme: light` or `color-scheme: dark` as the root default; the base declaration MUST stay `light dark`.",
+      "DO NOT use `matchMedia()` to remove the stored value when the system preference changes to match it."
+    ],
+    "path": "guides/ui-components/dark-mode-toggle.md"
+  },
+  {
+    "id": "declarative-dialog-popover-control",
+    "category": "ui-behaviors",
+    "title": "Declarative Dialog and Popover Control",
+    "description": "Toggle the visibility of a dialog or popover from a button without writing JavaScript.",
+    "features": [
+      "Invoker commands",
+      "Popover",
+      "<dialog>"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: The commandfor attribute links the invoker to the ID of the target element so the browser knows what to control.",
+      "MANDATORY: The command attribute specifies the action to perform. Use 'toggle-popover' to handle both open and close states automatically.",
+      "MANDATORY: The target element must have the popover attribute to be controlled as a popover.",
+      "MANDATORY: Use 'show-popover' to explicitly open the popover. It will not close the popover if clicked again.",
+      "MANDATORY: Use 'hide-popover' to explicitly close the targeted popover.",
+      "MANDATORY: Use command=\"show-modal\" to trigger the dialog as a modal, trapping focus and preventing interaction with the rest of the page."
+    ],
+    "path": "guides/ui-behaviors/declarative-dialog-popover-control.md"
+  },
+  {
+    "id": "defer-rendering-heavy-content",
+    "category": "performance",
+    "title": "Defer rendering heavy content",
+    "description": "Reduce rendering times in content-heavy web pages (e.g. pages with long feeds, lots of articles, or complex dashboards), by deferring rendering for any content that is not immediately visible to the user.",
+    "features": [
+      "content-visibility"
+    ],
+    "related": [
+      "search-hidden-content"
+    ],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: You MUST carefully identify which elements receive `content-visibility: auto`.",
+      "DO target large, self-contained layout blocks that are strictly below the initial fold (e.g., card items in an infinite feed, trailing comments, or bottom-heavy layout sections).",
+      "DO NOT apply this property to elements within the initial, above-the-fold viewport. Doing so forces the browser to evaluate visibility boundaries before rendering, which paradoxically delays critical page load performance.",
+      "DO target elements with deep or complex internal DOM structures to maximize rendering cost savings.",
+      "MANDATORY: Identify heavy sections that are confirmed to be off-screen on initial load.",
+      "MANDATORY: Apply `content-visibility: auto` to each of these off-screen elements."
+    ],
+    "path": "guides/performance/defer-rendering-heavy-content.md"
+  },
+  {
+    "id": "defer-work-until-scroll-ends",
+    "category": "performance",
+    "title": "Defer Work Until Scroll Ends",
+    "description": "Defer expensive operations like DOM updates, data fetching, analytics tracking, or layout recalculation until after scrolling completes to maintain smooth scroll performance.",
+    "features": [
+      "scrollend"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO use `scrollend` instead of debounced `scroll` events when firing layout data beacons or fetching new content dynamically.",
+      "DO consider pairing this with `scrollSnapChange` or `scrollSnapChanging` snap interactions if you're building carousels or testimonial galleries slides.",
+      "DO NOT bundle layout-dependent dynamic updates inside dynamic visual scroll callbacks.",
+      "DO consider that visual viewport zooming and scrolling triggers the `scrollend` event correctly."
+    ],
+    "path": "guides/performance/defer-work-until-scroll-ends.md"
+  },
+  {
+    "id": "deliver-optimized-decorative-images",
+    "category": "performance",
+    "title": "Deliver Optimized Decorative Images",
+    "description": "Deliver optimized decorative images (such as backgrounds, UI icons, or complex masks) by simultaneously providing next-generation image formats (like AVIF or WebP) alongside multiple pixel densities (like 1x and 2x) so the browser can dynamically negotiate the best combination of file size and visual quality for the user's device capabilities.",
+    "features": [
+      "image-set()"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Always order your formats from most optimized (AVIF) to least optimized (JPEG/PNG).",
+      "MANDATORY: Fallback for browsers that do not support image-set()"
+    ],
+    "path": "guides/performance/deliver-optimized-decorative-images.md"
+  },
+  {
+    "id": "deprioritize-background-fetches",
+    "category": "performance",
+    "title": "Deprioritize background fetches",
+    "description": "Deprioritize background data fetches made with the Fetch API to prevent network contention with user-initiated requests.",
+    "features": [
+      "Fetch priority",
+      "Fetch"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO use `priority: 'low'` for analytics, beacons, or telemetry data that isn't required for the current view.",
+      "DO use `priority: 'low'` for \"prefetching\" data that the user *might* need later, ensuring it doesn't slow down what they need *now*.",
+      "DO NOT use `priority: 'low'` for fetches that are critical to the user experience.",
+      "DO NOT use the deprecated `importance` key in the fetch options object. The correct key is `priority`."
+    ],
+    "path": "guides/performance/deprioritize-background-fetches.md"
+  },
+  {
+    "id": "design-token-reactivity",
+    "category": "css",
+    "title": "Design Token Reactivity",
+    "description": "Define higher-order design tokens, like density modes (compact, comfortable, spacious) or themes and have descendant components react to changes directly and in component-appropriate ways.",
+    "features": [
+      "Container style queries"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "Often an author will need to make contextual changes to the design of a component. Historically authors would need to use selectors to apply such changes. This often meant that while many of their design tokens could exist as custom proper…"
+    ],
+    "path": "guides/css/design-token-reactivity.md"
+  },
+  {
+    "id": "detect-initial-visibility-state",
+    "category": "performance",
+    "title": "Detect Initial Visibility State",
+    "description": "Reliably determine whether a page was initially loaded in the background, even in cases where the script is loaded asynchronously after the user foregrounded the page.",
+    "features": [
+      "Page visibility state performance entries",
+      "Page visibility"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use `performance.getEntriesByType('visibility-state')` to access the exact visibility history. Do not rely solely on checking `document.visibilityState` at execution time, as it is susceptible to race conditions.",
+      "MANDATORY: You must understand that this fallback approach is often highly inaccurate for determining initial background state. Because scripts can load and execute asynchronously, a page could be opened in a background tab and then foregr…"
+    ],
+    "path": "guides/performance/detect-initial-visibility-state.md"
+  },
+  {
+    "id": "dialog",
+    "category": "ui-components",
+    "title": "Dialog",
+    "description": "Build a modal or non-modal dialog component that is accessible, manages focus appropriately, and can be dismissed the way users expect on each platform.",
+    "features": [
+      "<dialog>",
+      "<dialog closedby>",
+      "Invoker commands",
+      "Popover",
+      "overscroll-behavior"
+    ],
+    "related": [
+      "declarative-dialog-popover-control",
+      "prevent-page-scroll-under-modal-dialog",
+      "animate-to-from-top-layer",
+      "drag",
+      "persistent-top-layer-ui"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: no role=\"dialog\" or aria-modal; the native modal already provides them",
+      "DON'T add `role=\"dialog\"`, `aria-modal`, a focus trap, `inert` toggling or an `Esc` handler.",
+      "DON'T open it with `show()` or the `open` attribute.",
+      "DO stop the page scrolling behind it with the CSS below. See `prevent-page-scroll-under-modal-dialog` (see `platform_guide` id `prevent-page-scroll-under-modal-dialog`) for the details.",
+      "DON'T lock scrolling with `overflow: hidden` or `position: fixed` on `html` or `body`.",
+      "MANDATORY (both rules): without them, scrolling over the backdrop or inside the dialog scrolls the page behind it"
+    ],
+    "path": "guides/ui-components/dialog.md"
+  },
+  {
+    "id": "directional-navigation-transitions",
+    "category": "ui-behaviors",
+    "title": "Directional Navigation Transitions",
+    "description": "Animate visual state changes to reflect the direction of a user's navigational flow, such as sliding new content in from the right when advancing forward or from the left when returning to a previous screen.",
+    "features": [
+      "View transitions",
+      "Active view transition"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Apply forward animations when the 'forward' type is active",
+      "MANDATORY: Apply backward animations when the 'backward' type is active"
+    ],
+    "path": "guides/ui-behaviors/directional-navigation-transitions.md"
+  },
+  {
+    "id": "drag",
+    "category": "ui-behaviors",
+    "title": "Build a Draggable Element",
+    "description": "Support dragging to move a floating element around the page.",
+    "features": [
+      "Pointer Events",
+      "touch-action",
+      "user-select"
+    ],
+    "related": [
+      "declarative-dialog-popover-control",
+      "platform-controls-dismiss-dialog"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Add dragging to an existing floating element such as a panel, palette, toolbar, inspector, or dialog. Dragging does not determine how the element is displayed, dismissed, stacked, or focused."
+    ],
+    "path": "guides/ui-behaviors/drag.md"
+  },
+  {
+    "id": "drag-and-drop",
+    "category": "ui-behaviors",
+    "title": "Rearrange Items with Drag and Drop",
+    "description": "Support dragging to rearrange the children of a container along one axis (horizontal or vertical) while preserving their state and accessible order.",
+    "features": [
+      "moveBefore()",
+      "Pointer Events",
+      "user-select",
+      "reading-flow"
+    ],
+    "related": [
+      "drag"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Add reordering to an existing list or row, vertical or horizontal. Reorder the real children in the DOM (not via CSS `order` or `flex-direction: *-reverse`) so visual, keyboard, and reading order stay aligned. For free-form 2D repositionin…"
+    ],
+    "path": "guides/ui-behaviors/drag-and-drop.md"
+  },
+  {
+    "id": "dynamic-sibling-animations",
+    "category": "ui-behaviors",
+    "title": "Creating a stagger animation",
+    "description": "Stagger animation or transition timing across sibling elements so each one starts after a computed delay based on its position in the sibling list.",
+    "features": [
+      "sibling-count() and sibling-index()"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Respect user preferences by disabling the animation for users who prefer reduced motion.",
+      "MANDATORY: Gate sibling-index() in @supports using a literal time unit"
+    ],
+    "path": "guides/ui-behaviors/dynamic-sibling-animations.md"
+  },
+  {
+    "id": "dynamic-sibling-styling",
+    "category": "css",
+    "title": "Styling siblings based on count and index",
+    "description": "Create dynamic visual spectrums or layout arrangements that automatically adapt to the number of elements in a group.",
+    "features": [
+      "sibling-count() and sibling-index()",
+      "Trigonometric functions (CSS)"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Check for native support before applying fallback",
+      "MANDATORY: Injected index must be 1-based to match native function"
+    ],
+    "path": "guides/css/dynamic-sibling-styling.md"
+  },
+  {
+    "id": "dynamic-sort",
+    "category": "ui-behaviors",
+    "title": "Handling dynamic user-triggered changes to sort order",
+    "description": "Best practices for handling dynamic user-triggered reordering of a container's children (e.g. list items, table rows, or a card grid), with optional animated reordering that respects user preferences, good screen reader UX, and optimal performance for large lists.",
+    "features": [
+      "View transitions",
+      "Element-scoped view transitions",
+      "moveBefore()"
+    ],
+    "related": [
+      "scoped-component-transitions"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Reorder the existing DOM nodes into the new order. Do not recreate them. Recreating nodes with `innerHTML` or a re-render that replaces them discards focus, scroll position inside items, and image state, and it breaks view trans…",
+      "DO NOT fake a new order with CSS `order` or `flex-direction: row-reverse`. Visual order and DOM order must match so keyboard and screen reader order follows what the user sees.",
+      "MANDATORY: Always respect user preferences for reduced motion using the `prefers-reduced-motion` media query."
+    ],
+    "path": "guides/ui-behaviors/dynamic-sort.md"
+  },
+  {
+    "id": "efficient-background-processing",
+    "category": "performance",
+    "title": "Efficient Background Processing",
+    "description": "Conserve system resources and battery life by pausing background JavaScript execution (such as `<canvas>` animations, WebGL rendering, or high-frequency WebSocket data polling) when the component is off-screen and then resume them just-in-time when they scroll back into view.",
+    "features": [
+      "content-visibility"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "The `content-visibility: auto` property allows the browser to skip rendering calculations for elements that are far outside the viewport. When the browser decides to skip or resume rendering for an element, it fires the `contentvisibilitya…"
+    ],
+    "path": "guides/performance/efficient-background-processing.md"
+  },
+  {
+    "id": "equal-width-text-lines",
+    "category": "visual-design",
+    "title": "Equal-Width Text Lines",
+    "description": "Make every line of a multi-line heading or lockup span the same width, as in poster-style or stacked-headline typography. Unlike justified text, the text itself is sized to the width rather than the spacing stretched",
+    "features": [
+      "text-fit",
+      "text-wrap: balance",
+      "text-box"
+    ],
+    "related": [
+      "precise-text-alignment"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Poster-style lockups where each line is scaled so it spans the container's full width can create visually striking headings. Using `text-fit`, the browser scales each line during layout, so it stays correct on resize, copy changes, and fon…"
+    ],
+    "path": "guides/visual-design/equal-width-text-lines.md"
+  },
+  {
+    "id": "faster-spa-view-transitions",
+    "category": "performance",
+    "title": "Faster SPA View Transitions via State Caching",
+    "description": "Enable faster transitions back to previously visited views in a Single-Page Application (SPA) by preserving their structural DOM state instead of destroying and rebuilding them on every navigation.",
+    "features": [
+      "content-visibility"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO use this strategy for simple applications with a small, predictable number of views (e.g., a 3-to-5 tabbed interface).",
+      "DO NOT unconditionally cache every view in highly dynamic applications that generate dozens of unique reports or use infinite dynamic routes. Doing so will eventually cause severe memory bloat and may crash the browser on low-end devices.",
+      "MANDATORY: If your application is highly dynamic, you MUST implement an eviction strategy (like a Least Recently Used cache) to destroy old views when a memory threshold is reached.",
+      "MANDATORY: Use hidden to cache the rendering state of inactive views",
+      "MANDATORY: Move focus to the new view to ensure a logical tab-order"
+    ],
+    "path": "guides/performance/faster-spa-view-transitions.md"
+  },
+  {
+    "id": "flicker-free-client-side-ab-testing",
+    "category": "performance",
+    "title": "Flicker-Free Client-Side A/B Testing",
+    "description": "Deliver and render A/B tests, multi-variate tests, or other experiments using client-side JavaScript to alter or inject HTML, CSS, and JavaScript without the original content showing first before flickering or flashing to show the experiment content.",
+    "features": [
+      "blocking=\"render\""
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Place the experimentation script in the document `<head>` and add `blocking=\"render\"`.",
+      "MANDATORY: Ensure the script either has `type=\"module\"` (preferred for inline scripts) or `async` (preferred for external scripts with a `src` value).",
+      "DO keep the experimentation script small and fast. Because rendering is blocked until the script executes, a large or slow script directly delays first paint.",
+      "DO NOT use `blocking=\"render\"` on scripts that do not need to run before first paint. It is intended only for scripts whose output must be visible in the initial render.",
+      "DO NOT apply `blocking=\"render\"` to scripts outside the `<head>`. Only scripts in the `<head>` can block rendering.",
+      "MANDATORY: Load the experimentation script with both `async` and `blocking=\"render\"`. The `async` attribute ensures the script does not block HTML parsing (the browser continues building the DOM while fetching the script). The `blocking=\"r…"
+    ],
+    "path": "guides/performance/flicker-free-client-side-ab-testing.md"
+  },
+  {
+    "id": "fluid-scaling",
+    "category": "css",
+    "title": "Fluid Scaling",
+    "description": "Scale items like font size, spacing, and media sizes smoothly based on the parent container's size rather than using fixed breakpoints",
+    "features": [
+      "Container queries (size)"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Fluid scaling allows components to adjust their internal proportions (like font sizes and spacing) based on their current dimensions. This creates a more cohesive design than jumping between fixed breakpoints."
+    ],
+    "path": "guides/css/fluid-scaling.md"
+  },
+  {
+    "id": "form-associated-custom-elements",
+    "category": "html",
+    "title": "Form-Associated Custom Elements",
+    "description": "Make a custom control participate natively in forms with formAssociated and ElementInternals, submitting its own value, integrating with constraint validation, and reacting to reset, disable, and state-restore.",
+    "features": [
+      "Form-associated custom elements"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Do not fall back to a hidden `<input>` to surface a custom control's value to a form. Use **Form-Associated Custom Elements** (FACE): with `formAssociated` and `ElementInternals`, the element submits its own value, participates in validati…"
+    ],
+    "path": "guides/html/form-associated-custom-elements.md"
+  },
+  {
+    "id": "form-factor-adaptation",
+    "category": "user-experience",
+    "title": "Adapt to the form factor",
+    "description": "Adapt layouts, controls, and text to any device or container so touch targets stay usable, content fits its space, and nothing collides with system UI.",
+    "features": [
+      "Container queries (size)",
+      "Safe area inset environment variables",
+      "text-wrap: balance",
+      "text-wrap: pretty",
+      "Interaction media queries",
+      ":has()"
+    ],
+    "related": [
+      "responsive-design",
+      "size-aware-styling",
+      "content-based-styling",
+      "improve-text-layout-and-legibility",
+      "accessibility",
+      "responsive-table",
+      "respect-os-text-scale",
+      "form-fields-automatically-fit-contents"
+    ],
+    "baseline": "limited",
+    "hub": true,
+    "essentials": [
+      "DO NOT query `height` or `block-size` on an `inline-size` container: it measures only width. Use `container-type: size` only on a container with a definite height.",
+      "DO NOT truncate headings with `text-overflow: ellipsis`, and do not clip controls with `overflow: hidden` on their parents.",
+      "DO NOT set `overflow-x: hidden` or `clip` on `html` or `body` to stop the page scrolling sideways: content past the edge is cut off and users can't scroll to it. Make the element that is too wide fit instead."
+    ],
+    "path": "guides/user-experience/form-factor-adaptation.md"
+  },
+  {
+    "id": "form-fields-automatically-fit-contents",
+    "category": "forms",
+    "title": "Form Fields Automatically Fit Contents",
+    "description": "Allow form fields to grow and shrink to fit the user input, e.g. as the user types or selects a different option. Apply maximum and minimum size limits to create dynamic and responsive form fields that conform with the page design.",
+    "features": [
+      "field-sizing"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "By default, form controls like `<input>`, `<textarea>`, and `<select>` have fixed dimensions. Their sizes remain constant, regardless of the amount of content the user enters or selects."
+    ],
+    "path": "guides/forms/form-fields-automatically-fit-contents.md"
+  },
+  {
+    "id": "forms",
+    "category": "forms",
+    "title": "Forms",
+    "description": "Best practices for building accessible, secure, and user-friendly web forms. Use this guide when creating or modifying forms, inputs, and submission flows.",
+    "features": [],
+    "related": [
+      "sms-otp-form",
+      "ime-safe-enter-submit"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DO use the `<form>` element to wrap interactive controls for data collection.",
+      "DO wrap search forms and filtering controls in a `<search>` element.",
+      "DO give `<form>` elements an accessible name via `aria-labelledby` (pointing to the form's heading) when a page has multiple forms.",
+      "DO use `method=\"POST\"` for sensitive data and mutations; use `method=\"GET\"` for idempotent requests (e.g., search).",
+      "DO specify the `action` attribute for the destination URL.",
+      "DO specify a `name` attribute for every form control to identify data on submission."
+    ],
+    "path": "guides/forms/forms.md"
+  },
+  {
+    "id": "full-session-analytics",
+    "category": "performance",
+    "title": "Reliably measure full-session analytics and telemetry",
+    "description": "Reliably track analytics, Core Web Vitals, errors, and telemetry data across the user's entire page visit, and defer sending of the data until the user leaves the page.",
+    "features": [
+      "fetchLater",
+      "AbortController and AbortSignal"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `fetchLater()` to send data to a server in any situation where a response is not necessary, and it's not critical that the data is sent immediately.",
+      "DO use an `AbortController` to cancel the pending fetch in cases where the data may need to be updated before the user leaves the page",
+      "DO minimum the payload size to avoid exceeding the quota (currently roughly 64KB per origin).",
+      "DO wrap calls to `fetchLater()` in a `try/catch` to handle quota errors.",
+      "DO feature detect the presence of `fetchLater()` on `globalThis` and implement a fallback strategy for browsers that don't support the API.",
+      "DO NOT use a `ReadableStream` object for the request body, as that will error."
+    ],
+    "path": "guides/performance/full-session-analytics.md"
+  },
+  {
+    "id": "group-element-transitions",
+    "category": "ui-behaviors",
+    "title": "Smoothly rearrange cards, lists, and groups of elements on add, remove, or reorder",
+    "description": "Smoothly rearrange and animate list items, cards, or grid elements into their new positions simultaneously when adding, removing, shuffling, or reordering—such as removing a product from a shopping cart.",
+    "features": [
+      "View transitions",
+      "view-transition-class"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "As items are added or removed from a list, or rearranged, transitions can help users maintain context. View transitions provide a way to transition between two states of an element by giving the element a unique `view-transition-name`. Whe…"
+    ],
+    "path": "guides/ui-behaviors/group-element-transitions.md"
+  },
+  {
+    "id": "highlight-text-ranges",
+    "category": "ui-behaviors",
+    "title": "Highlight Text Ranges",
+    "description": "Highlight arbitrary text ranges on a page such as search results, spelling errors, or collaborative editing cursors.",
+    "features": [
+      "Custom highlights"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use TreeWalker to collect text nodes — do not manipulate innerHTML.",
+      "MANDATORY: Set range start/end on text nodes, not element nodes.",
+      "MANDATORY: Clear previous highlights before registering new ones"
+    ],
+    "path": "guides/ui-behaviors/highlight-text-ranges.md"
+  },
+  {
+    "id": "hovercard",
+    "category": "ui-components",
+    "title": "Build an interactive hovercard",
+    "description": "Build a hovercard component that displays an interactive structured preview of the page a certain type of link (e.g. a user profile) will navigate to when hovered over.",
+    "features": [
+      "Popover",
+      "popover=\"hint\"",
+      "Anchor positioning",
+      "Interest invokers",
+      "Cross-document view transitions",
+      "blocking=\"render\"",
+      "<link rel=\"expect\">"
+    ],
+    "related": [
+      "interest-triggered-tooltips",
+      "consistent-cross-document-transitions"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO NOT attach a hint that opens on activation to a control that already uses `aria-expanded` for something else (for example, a menu button). Give that hint its own trigger instead.",
+      "DO NOT move focus into the target when interest is shown (no `autofocus`, no `focus()` in an `interest` listener). Interest is triggered by hover or focus alone, so moving focus would fail WCAG 3.2.1 (On Focus).",
+      "MANDATORY: Respect user preference for reduced motion by selectively applying transitions.",
+      "MANDATORY: To ensure the transition is stable and doesn't flicker, the destination page should use `blocking=\"render\"` and `<link rel=\"expect\">` to wait for critical content to be parsed before rendering the first frame.",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype.",
+      "MANDATORY: Feature detect by checking for the `interestForElement` property on `HTMLButtonElement.prototype`, and load the polyfill only when native support is missing."
+    ],
+    "path": "guides/ui-components/hovercard.md"
+  },
+  {
+    "id": "html",
+    "category": "html",
+    "title": "HTML",
+    "description": "Action-oriented guidelines for modern HTML architecture, semantics, native interactive APIs (Dialog, Popover, Details), focus management, and resource prioritization. Use this guide when structuring web documents, implementing native overlays, or optimizing resource loading order.",
+    "features": [],
+    "related": [
+      "declarative-dialog-popover-control",
+      "forms"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DO use the standard HTML5 doctype `<!DOCTYPE html>` to prevent quirky rendering modes.",
+      "DO set the `lang` attribute on the `<html>` element set to the primary document language and on any element that uses a language that differs from the primary language, for screen reader pronunciation and translation tools, and any locale-…",
+      "DO use the `<meta name=\"viewport\">` element with the `content` attribute set to `\"width=device-width, initial-scale=1.0\"` to ensure page responsiveness.",
+      "DO use a single `<h1>` per page/view representing the main topic. Exceptions can be made for modal dialogs, which can also use a single `<h1>`.",
+      "DO maintain a sequential, non-skipping heading hierarchy (`<h2>` to `<h3>`, but not `<h2>` to `<h4>`).",
+      "DO use semantic landmarks (`<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`) to create regional navigation for assistive technologies."
+    ],
+    "path": "guides/html/html.md"
+  },
+  {
+    "id": "icons",
+    "category": "ui-atoms",
+    "title": "Using and managing icons",
+    "description": "Display and manage icons that can be set and parameterized from CSS, are fast to load, crisp at any resolution and are properly exposed to (or hidden from) assistive technologies.",
+    "features": [
+      "SVG",
+      "Masks",
+      "image-set()",
+      "Container style queries",
+      "Registered custom properties"
+    ],
+    "related": [
+      "color"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Icon storage and rendering are separate choices. For example, an SVG sprite can supply an icon to the CSS icon system or be referenced with `<use>`."
+    ],
+    "path": "guides/ui-atoms/icons.md"
+  },
+  {
+    "id": "identify-heavy-scripts",
+    "category": "performance",
+    "title": "Identify heavy-running JavaScript",
+    "description": "Identify the scripts most responsible for long animation frames",
+    "features": [
+      "Long animation frames performance entries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO prefer the Long Animation Frames API over alternatives like the JS Self-Profiling API, which carries higher runtime overhead.",
+      "DO summarize the key information as the Long Animation Frames API contains a lot of detail.",
+      "DO send the required information to an analytics service in production."
+    ],
+    "path": "guides/performance/identify-heavy-scripts.md"
+  },
+  {
+    "id": "identify-inp-causes",
+    "category": "performance",
+    "title": "Identify causes of poor INP",
+    "description": "Identify slow-running JavaScript and other causes of poor Interaction to Next Paint (INP) responsiveness.",
+    "features": [
+      "Long animation frames performance entries",
+      "long-animation-frames-style-layout",
+      "Event timing performance entries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use INP subparts initially to identify whether the delay is already running JavaScript (input delay), the event handlers JavaScript for the interaction (processing duration), or the subsequent rendering (presentation delay).",
+      "DO attempt to identify the biggest blocking JavaScript as additional detail, particularly for input delay, and processing duration.",
+      "DO distinguish between style recalculation (`styleDuration`, `forcedStyleDuration`) and layout (`layoutDuration`, `forcedLayoutDuration`) when diagnosing high processing duration or presentation delay: high style times indicate expensive C…",
+      "DO prefer the Long Animation Frames API for providing this further detail over alternatives like the JS Self-Profiling API, which carries higher runtime overhead.",
+      "DO use the `web-vitals` library if no other RUM solution is in place. It can identify the INP interaction and includes information about the subparts and the scripts that were executed during the interaction (using the Long Animation Frame…",
+      "DO beacon back the required information to an analytics service rather than just log it locally."
+    ],
+    "path": "guides/performance/identify-inp-causes.md"
+  },
+  {
+    "id": "ime-safe-enter-submit",
+    "category": "forms",
+    "title": "IME-safe enter-to-submit",
+    "description": "Implement Enter-to-submit in textareas and single-line inputs (chat, search, inline rename) safely for IME (Input Method Editor) users to prevent submitting incomplete text.",
+    "features": [
+      "Keyboard events"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Many chat interfaces submit their message when the user presses `Enter` in a `<textarea>`."
+    ],
+    "path": "guides/forms/ime-safe-enter-submit.md"
+  },
+  {
+    "id": "improve-next-page-load-performance",
+    "category": "performance",
+    "title": "Improve next page load performance",
+    "description": "Improve page load performance by prefetching or prerendering pages that the user is likely to visit next.",
+    "features": [
+      "Speculation rules"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use speculation rules to prefetch and prerender pages that the user is likely to visit next.",
+      "DO use speculation rules for static sites, where the content is not likely to change often, and where pages are cheaper to produce—especially if cached at the edge.",
+      "DO take more care when using speculation rules for dynamic pages, where the content is more likely to change often, may become out of date, and where pages are more expensive to produce.",
+      "DO prefer document rules over list rules, as they are more flexible, allow the same rule to be shared across multiple pages, and can be used to prefetch and prerender pages that are not known in advance.",
+      "DO consider the trade-offs between prefetch and prerender, and choose the appropriate one for your use case. Prerender is more expensive than prefetch and can cause more unintended side effects in complex applications that display dynamic …",
+      "DO consider the trade-offs between the different `eagerness` levels, and choose the appropriate one for your use case. More eager speculation provides a better user experience but uses more resources and can cause more unintended side effe…"
+    ],
+    "path": "guides/performance/improve-next-page-load-performance.md"
+  },
+  {
+    "id": "improve-text-layout-and-legibility",
+    "category": "visual-design",
+    "title": "Improve Text Layout and Legibility",
+    "description": "Improve the layout and legibility of short standalone text content, such as headings no longer than a few lines, by enabling the browser to apply evenly balanced line breaks when wrapping text.",
+    "features": [
+      "text-wrap: balance",
+      "text-wrap: pretty"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "The layout of text, particularly at the ends of lines and ends of paragraphs, can impact the legibility and aesthetic appeal of a page. CSS provides several text wrapping options that can improve specific use cases."
+    ],
+    "path": "guides/visual-design/improve-text-layout-and-legibility.md"
+  },
+  {
+    "id": "individual-transform-properties",
+    "category": "css",
+    "title": "Individual Transform Properties",
+    "description": "Animate or override individual CSS transform properties (e.g. translate, rotate, scale) independently of other transform properties on a single element.",
+    "features": [
+      "Individual transform properties"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "The `transform` property allows you to apply multiple transformations in a specified order, but any changes to a single transformation require re-specifying the entire transformation chain. This makes it tricky to animate or transition a s…"
+    ],
+    "path": "guides/css/individual-transform-properties.md"
+  },
+  {
+    "id": "interaction-paint-timing",
+    "category": "performance",
+    "title": "Measure interaction and soft-navigation paint timing",
+    "description": "Measure the time it takes for user interactions and client-side navigations to render new contentful updates on screen.",
+    "features": [
+      "Interaction contentful paint performance entries",
+      "Soft navigation performance entries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Pass buffered: true to capture interaction paints that occurred",
+      "MANDATORY: When a `'soft-navigation'` entry is received, seed its initial LCP candidate by calling `softNavEntry.getLargestInteractionContentfulPaint()`. If the application painted content *before* updating the URL (for example, rendering …",
+      "MANDATORY: Correlate subsequent `'interaction-contentful-paint'` entries to the active soft navigation by matching `entry.interactionId === softNavEntry.interactionId`, DO NOT match by `entry.navigationId`. Using `interactionId` ensures yo…",
+      "MANDATORY: Seed the LCP candidate with getLargestInteractionContentfulPaint()",
+      "MANDATORY: Match by interactionId (not navigationId) so only paints caused",
+      "DO feature-detect `'interaction-contentful-paint'` and `'soft-navigation'` using `PerformanceObserver.supportedEntryTypes?.includes(...)` before calling `observer.observe()`."
+    ],
+    "path": "guides/performance/interaction-paint-timing.md"
+  },
+  {
+    "id": "interactions-in-complex-layouts",
+    "category": "performance",
+    "title": "Optimizing Interactions in Complex Layouts",
+    "description": "Make interactions snappier and more responsive (reducing Interaction to Next Paint (INP) scores) by avoiding layout re-calculations in complex layouts, such as data-heavy dashboards or spreadsheet-style grids.",
+    "features": [
+      "content-visibility"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "In complex layouts, performing a minor change to a single item—such as dragging a card or editing a cell—can trigger a chain reaction of style and layout calculations that forces the browser to reflow the entire page. This results in dropp…"
+    ],
+    "path": "guides/performance/interactions-in-complex-layouts.md"
+  },
+  {
+    "id": "interactive-content-reveal",
+    "category": "ui-behaviors",
+    "title": "Interactive Content Reveal",
+    "description": "Create interactive reveal effects, such as a spotlight that follows the user's pointer to uncover details within an image or UI section.",
+    "features": [
+      "Masks",
+      "Registered custom properties"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY Accessibility Guarantee: This pattern relies on pointer interactions to reveal a visual spotlight. You MUST guarantee that all underlying content remains fully visible, legible, and independently keyboard-reachable by default in …",
+      "MANDATORY Copy-Paste Safety: Disable transition scaling for motion-sensitive users"
+    ],
+    "path": "guides/ui-behaviors/interactive-content-reveal.md"
+  },
+  {
+    "id": "interest-triggered-action-previews",
+    "category": "ui-behaviors",
+    "title": "Interest Triggered Action Previews",
+    "description": "Show a live preview of a button's effect when a user signals interest (e.g. hovering, focusing, or long-pressing) but before they commit to clicking.",
+    "features": [
+      "Interest invokers"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: interest relationships must be established with the `interestfor` attribute on a button or a link",
+      "MANDATORY: Feature detect by checking for the `interestForElement` property on `HTMLButtonElement.prototype`, and load the polyfill only when native support is missing."
+    ],
+    "path": "guides/ui-behaviors/interest-triggered-action-previews.md"
+  },
+  {
+    "id": "interest-triggered-tooltips",
+    "category": "ui-behaviors",
+    "title": "Show a tooltip when hovering",
+    "description": "Show a tooltip or supplemental information when a user hovers over, focuses on, or long-presses an interactive element, without requiring a click.",
+    "features": [
+      "Interest invokers",
+      "Popover",
+      "popover=\"hint\"",
+      "Anchor positioning"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: The tooltip element must have popover=\"hint\" so it light-dismisses",
+      "DO NOT attach a hint that opens on activation to a control that already uses `aria-expanded` for something else (for example, a menu button). Give that hint its own trigger instead.",
+      "DO NOT move focus into the target when interest is shown (no `autofocus`, no `focus()` in an `interest` listener). Interest is triggered by hover or focus alone, so moving focus would fail WCAG 3.2.1 (On Focus).",
+      "MANDATORY: Feature detect by checking for the `interestForElement` property on `HTMLButtonElement.prototype`, and load the polyfill only when native support is missing.",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype.",
+      "MANDATORY: Feature-detect support via `CSS.supports(\"anchor-name: --a\")` (or `\"anchorName\" in CSSStyleDeclaration.prototype`), and load the polyfill only when native support is missing — do NOT load it unconditionally."
+    ],
+    "path": "guides/ui-behaviors/interest-triggered-tooltips.md"
+  },
+  {
+    "id": "lazy-load-video-and-audio",
+    "category": "performance",
+    "title": "Lazy load video and audio",
+    "description": "Defer downloading offscreen video and audio assets, including video poster images and preloaded media data, until the media player approaches the viewport to conserve bandwidth and reduce network contention during initial page load.",
+    "features": [
+      "Lazy-loading media",
+      "<video>",
+      "<audio>",
+      "Intersection observer"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Above-the-fold hero video: DO NOT use loading=\"lazy\".",
+      "MANDATORY: Always set explicit `width` and `height` attributes on `<video>` elements. Unloaded videos have a `300`×`150` intrinsic size and will never load if they do not intersect a visible part of the page.",
+      "MANDATORY: Always include the `controls` attribute on `<audio loading=\"lazy\">` elements. Lazy-loaded `<audio>` elements without `controls` are not rendered visibly and will never load or autoplay.",
+      "DO NOT apply `loading=\"lazy\"` to above-the-fold or Largest Contentful Paint (LCP) `<video>` elements, as it delays fetching both the `poster` image and video data.",
+      "DO omit the `loading` attribute when default eager loading is desired rather than explicitly writing `loading=\"eager\"`.",
+      "DO NOT rely on the `window` `load` event to detect when lazy-loaded `<video>` or `<audio>` elements have loaded. The `load` event fires based only on eager-loaded media, even if a `loading=\"lazy\"` media element is initially inside the visu…"
+    ],
+    "path": "guides/performance/lazy-load-video-and-audio.md"
+  },
+  {
+    "id": "light-dismiss-a-dialog",
+    "category": "ui-behaviors",
+    "title": "Light-Dismiss a Dialog",
+    "description": "Create a modal dialog that can be closed via light dismiss (i.e. clicking or tapping outside of the dialog)",
+    "features": [
+      "<dialog closedby>"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use closedby=\"any\" to enable light-dismiss behavior",
+      "MANDATORY: Use `closedby=\"any\"` to enable light-dismiss declaratively.",
+      "MANDATORY: Always open modal dialogs with `showModal()`. This ensures the dialog is in the top layer, focus is trapped, and the `Esc` key is handled.",
+      "DO NOT: Use `closedby` for non-modal dialogs (opened with `show()`), as they do not have a backdrop and won't trigger light-dismiss.",
+      "DO NOT: Use the `click` event for critical logic that should happen *before* closing; instead, listen for the `close` or `cancel` events.",
+      "MANDATORY: For browsers that do not yet support `closedby`, you must implement a fallback for light-dismiss by checking if a click occurred outside the dialog content's boundaries using the following script:"
+    ],
+    "path": "guides/ui-behaviors/light-dismiss-a-dialog.md"
+  },
+  {
+    "id": "menu",
+    "category": "ui-components",
+    "title": "Build a popup menu",
+    "description": "Build a menu component that displays a list of options or actions, with support for nested submenus.",
+    "features": [
+      "Popover",
+      "Invoker commands",
+      "ToggleEvent source",
+      "Anchor positioning",
+      "focusgroup",
+      ":has()",
+      "abs() and sign()"
+    ],
+    "related": [
+      "app-menus",
+      "navbar",
+      "context-menu",
+      "viewport-aware-dropdowns"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "This guide covers one popup menu: a list of commands or links that users move through with arrow keys. What opens it does not matter: a button (an \"Actions\" or overflow button), an item in another menu (a submenu), or no visible trigger at…"
+    ],
+    "path": "guides/ui-components/menu.md"
+  },
+  {
+    "id": "motion",
+    "category": "ui-behaviors",
+    "title": "Motion",
+    "description": "Animate UI with CSS transitions, animations, scroll-driven animations, and view transitions while keeping motion on the compositor and respecting reduced-motion preferences.",
+    "features": [
+      "Transitions (CSS)",
+      "Animations (CSS)",
+      "clip-path",
+      "Masks",
+      "Scroll-driven animations",
+      "View transitions",
+      "Individual transform properties",
+      "transition-behavior",
+      "@starting-style",
+      "display animation",
+      "overlay",
+      "prefers-reduced-motion media query",
+      "Nesting"
+    ],
+    "related": [
+      "animate-element-entry-exit",
+      "animate-to-from-top-layer"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "- Use `clip-path` and `mask-image` for custom geometric reveals and smooth fade-outs. Both also clip the element's own focus outline, so when the clipped or masked element is focusable (for example, a scroll container with `tabindex=\"0\"`),…"
+    ],
+    "path": "guides/ui-behaviors/motion.md"
+  },
+  {
+    "id": "move-dom-element-without-losing-state",
+    "category": "ui-behaviors",
+    "title": "Move DOM Element Without Losing State",
+    "description": "Move or reparent a DOM element without losing important element state, such as interactivity states (:focus/:active), `<iframe>` loading state, animation/transition state, etc",
+    "features": [
+      "moveBefore()"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "When reparenting DOM elements using traditional methods like `appendChild()` or `insertBefore()`, the browser implicitly removes the element from the DOM and then inserts it into its new location. This \"remove and insert\" operation resets …"
+    ],
+    "path": "guides/ui-behaviors/move-dom-element-without-losing-state.md"
+  },
+  {
+    "id": "natural-interactions",
+    "category": "user-experience",
+    "title": "Implement natural interactions",
+    "description": "Implement natural interactions with clear hover, focus, and press feedback, motion that opens from its trigger, swipeable content, and keyboard-reachable actions.",
+    "features": [
+      ":focus-visible",
+      "linear() easing",
+      "Scroll snap",
+      "Popover",
+      "Anchor positioning"
+    ],
+    "related": [
+      "menu",
+      "hovercard",
+      "viewport-aware-dropdowns",
+      "motion",
+      "animate-to-from-top-layer",
+      "declarative-dialog-popover-control",
+      "physics-based-easing",
+      "carousel-snap-highlights",
+      "swipe-to-reveal",
+      "navigation-drawer",
+      "carousel",
+      "interest-triggered-tooltips",
+      "interest-triggered-action-previews"
+    ],
+    "baseline": "newly",
+    "hub": true,
+    "essentials": [
+      "DO NOT remove focus outlines (`outline: none` or `outline: 0`) without providing an equally visible replacement with at least a 3:1 contrast ratio against the page (WCAG 1.4.11). `CanvasText` is the text color for the page's `color-scheme`…",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype."
+    ],
+    "path": "guides/user-experience/natural-interactions.md"
+  },
+  {
+    "id": "navbar",
+    "category": "ui-components",
+    "title": "Responsive Site Navigation",
+    "description": "Build a site navigation bar that adapts across screen sizes and indicates the current page.",
+    "features": [
+      "Popover",
+      "Nesting",
+      "Anchor positioning",
+      "Small, large, and dynamic viewport units",
+      "Logical properties",
+      ":focus-visible",
+      "Forced colors",
+      "@starting-style",
+      "transition-behavior",
+      "interpolate-size",
+      "content-visibility"
+    ],
+    "related": [
+      "menu",
+      "app-menus",
+      "icons",
+      "size-aware-styling",
+      "fluid-scaling",
+      "improve-text-layout-and-legibility",
+      "declarative-dialog-popover-control",
+      "viewport-aware-dropdowns",
+      "animate-element-entry-exit",
+      "animate-to-intrinsic-sizes"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Build a site navigation bar that uses one semantic navigation tree at every size, presents a native popover when the links do not fit, becomes an inline navigation when they do, and identifies the current page."
+    ],
+    "path": "guides/ui-components/navbar.md"
+  },
+  {
+    "id": "navigation-drawer",
+    "category": "ui-components",
+    "title": "Navigation Drawer",
+    "description": "Create a navigation drawer component that, when triggered from a menu button, slides in from the side overlaid on top of existing page content, and slides out when dismissed (by swiping away, tapping outside, or pressing escape).",
+    "features": [
+      "<dialog>",
+      "inert",
+      "Intersection observer",
+      "Popover",
+      "Registered custom properties",
+      "Scroll-driven animations",
+      "scroll-initial-target",
+      "Scroll snap"
+    ],
+    "related": [
+      "icons"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Provide an accessible name for the dialog with aria-label or,",
+      "MANDATORY: Wrap this entire block in @supports. Browsers that don't"
+    ],
+    "path": "guides/ui-components/navigation-drawer.md"
+  },
+  {
+    "id": "optimize-image-priority",
+    "category": "performance",
+    "title": "Optimize image priority",
+    "description": "Optimize the loading priority of Largest Contentful Paint (LCP) candidate images and deprioritize non-critical images to reduce critical resource load delays.",
+    "features": [
+      "Fetch priority",
+      "Lazy-loading images and iframes"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Always apply `fetchpriority=\"high\"` to the LCP image.",
+      "MANDATORY: Only use `fetchpriority=\"high\"` on at most 1-2 critical images to avoid network contention and diluting the priority boost.",
+      "MANDATORY: Use `fetchpriority=\"low\"` for images that are technically \"above the fold\" but initially hidden (e.g., hidden carousel slides, mega menu images).",
+      "MANDATORY: Do not use `fetchpriority=\"low\"` on standard below-the-fold images that are already using `loading=\"lazy\"`. These images should load at normal priority once they enter the viewport.",
+      "DO NOT combine `fetchpriority=\"high\"` with `loading=\"lazy\"`.",
+      "DO NOT use the deprecated `importance` attribute. It has been replaced by `fetchpriority` and is not supported by any browser."
+    ],
+    "path": "guides/performance/optimize-image-priority.md"
+  },
+  {
+    "id": "optimize-preload-priority",
+    "category": "performance",
+    "title": "Optimize preload priority",
+    "description": "Optimize the relative priority of preloaded content to reduce critical resource load delays.",
+    "features": [
+      "Fetch priority",
+      "<link rel=\"preload\">"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Only use `fetchpriority=\"high\"` on at most 1-2 critical image preloads to avoid network contention and diluting the priority boost.",
+      "MANDATORY: Use `fetchpriority=\"high\"` on Largest Contentful Paint (LCP) images.",
+      "DO use `fetchpriority=\"low\"` for preloads that you want the browser to start early but not at the expense of critical resources (especially non-critical fonts).",
+      "DO specify the `as` attribute correctly to ensure the preload will be used.",
+      "DO prefer making critical resources (like LCP images) statically discoverable in HTML via `<img>` tags rather than relying on preloads for background images.",
+      "DO ensure that font preloads always have the `crossorigin` attribute (even if same-origin)."
+    ],
+    "path": "guides/performance/optimize-preload-priority.md"
+  },
+  {
+    "id": "optimize-script-priority",
+    "category": "performance",
+    "title": "Optimize script priority",
+    "description": "Optimize the loading priority of scripts by boosting critical asynchronous scripts and deprioritizing non-essential or late-body scripts to improve sequencing and reduce delays.",
+    "features": [
+      "Fetch priority"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Only use `fetchpriority=\"high\"` on at most 1-2 critical scripts to avoid network contention and diluting the priority boost.",
+      "DO use `fetchpriority=\"high\"` specifically for `async` scripts that are known to be critical for Interaction to Next Paint (INP).",
+      "DO deprioritize scripts that are not required for the initial user experience using `fetchpriority=\"low\"`.",
+      "DO NOT use `fetchpriority` on every script tag; it should only be used to change the browser's default heuristic when it is known to be sub-optimal.",
+      "DO NOT use the deprecated `importance` attribute. It has been replaced by `fetchpriority`."
+    ],
+    "path": "guides/performance/optimize-script-priority.md"
+  },
+  {
+    "id": "overflow-clipping-control",
+    "category": "css",
+    "title": "Overflow Clipping Control",
+    "description": "Adjust the visible clipping boundary of an element to align with the content edge, padding edge, or border edge—or a specified offset from any of these—offering finer-grained control over how content is clipped.",
+    "features": [
+      "overflow: clip",
+      "overflow-clip-margin"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: overflow: clip is required on non-replaced elements",
+      "DO apply `overflow: clip` on target elements when utilizing `overflow-clip-margin`, as setting `overflow` strictly to `clip` is mandatory on standard block layout containers to activate custom or inner curved clip margins.",
+      "DO set `overflow-clip-margin: content-box` on padded containers with rounded corners to automatically clip unrounded internal child elements into mathematically perfect nested border curves without manual padding subtraction logic.",
+      "DO configure `overflow-clip-margin` with a specified length offset when applying external visual effects (like `filter: drop-shadow()`) to prevent sharp bounding box truncation without altering or expanding layout geometry.",
+      "DO NOT apply `overflow: clip` if the container requires programmatic scroll manipulation via JavaScript or serves as the immediate layout context for `position: sticky` elements, as `clip` completely disables scrolling."
+    ],
+    "path": "guides/css/overflow-clipping-control.md"
+  },
+  {
+    "id": "parallax-scroll-effects",
+    "category": "ui-behaviors",
+    "title": "Build a Parallax Effect on Scroll",
+    "description": "Create scroll-based effects (such as parallax) where foreground and background layers move at different rates, creating a sense of depth as the user scrolls.",
+    "features": [
+      "Scroll-driven animations"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO include feature detection: Not all browsers support scroll-driven animations. Use `@supports ((animation-timeline: view()) and (animation-range: entry))` to check for support and provide a fallback for browsers that don't support it.",
+      "DO NOT use the `scroll-timeline-polyfill` package for the fallback strategy as it is not feature complete and has a lot of known issues.",
+      "DO respect user preferences: Some users prefer to have less motion on the web. Use the `prefers-reduced-motion` media query to disable or reduce your animations for these users.",
+      "DO try to animate only performant CSS properties: For the smoothest animations, stick to animating properties that can be handled by the browser's compositor thread, such as `transform` and `opacity`. Animating other properties like `width…",
+      "DO use the correct declaration order: When using the `animation` shorthand property, declare `animation-timeline` and `animation-range` *after* it to prevent the shorthand from resetting the timeline.",
+      "DO give all layers the same start offset, e.g. `entry 25%`"
+    ],
+    "path": "guides/ui-behaviors/parallax-scroll-effects.md"
+  },
+  {
+    "id": "performance",
+    "category": "performance",
+    "title": "Performance",
+    "description": "Actionable guidelines for optimizing modern web applications. Use this guide when auditing performance, optimizing loading metrics, fixing slow interactions and optimizing Core Web Vitals (LCP, INP, CLS)",
+    "features": [],
+    "related": [],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DO inline critical CSS: Extract styles necessary for above-the-fold content and inject them directly into the HTML `<head>`. Defer the rest of the stylesheet.",
+      "DO use `async` or `defer` for all non-critical scripts: Prevent JavaScript from blocking the DOM parser. Use `defer` for scripts that depend on the DOM or each other, and `async` for independent scripts. `type=\"module\"` is preferred for mo…",
+      "DO split CSS by media queries: Use the `media` attribute on `<link>` tags so the browser downloads unused stylesheets (e.g., print styles or desktop styles on mobile) without blocking the render.",
+      "DO utilize resource hints: Add `preconnect` or `dns-prefetch` for essential third-party domains (e.g., font foundries or API endpoints) to establish early TLS handshakes.",
+      "DON'T use `@import` in CSS: This creates sequential request chains that delay the CSS Object Model (CSSOM) construction.",
+      "DON'T place large, non-critical JavaScript in the `<head>`: This halts DOM construction until the script is downloaded, parsed, and executed."
+    ],
+    "path": "guides/performance/performance.md"
+  },
+  {
+    "id": "persistent-app-tours",
+    "category": "ui-components",
+    "title": "Creating Persistent App Tours",
+    "description": "Create persistent onboarding walkthroughs using tethered native overlays that stay open during user interaction.",
+    "features": [
+      "Popover",
+      "Anchor positioning"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Programmatically route focus into the non-modal popover so keyboard/assistive technology users immediately perceive the new context",
+      "MANDATORY: Use `popover=\"manual\"` to prevent the tour step from closing accidentally during user interaction.",
+      "MANDATORY: Mark the container with `role=\"dialog\"` and link its heading via `aria-labelledby`.",
+      "MANDATORY: Shift programmatic focus inside the popover immediately after opening to prevent focus abandonment.",
+      "DO use CSS Anchor Positioning to tether the tour step to the specific feature being explained.",
+      "DO provide an explicit \"Close\" or \"Next\" button within the popover that uses `popovertargetaction=\"hide\"`."
+    ],
+    "path": "guides/ui-components/persistent-app-tours.md"
+  },
+  {
+    "id": "persistent-toast-notifications",
+    "category": "ui-components",
+    "title": "Creating Toast Notifications",
+    "description": "Create non-intrusive toast and overlay notifications for persistent, stackable messaging and state communication.",
+    "features": [
+      "Popover",
+      "ariaNotify()",
+      "Anchor positioning",
+      "sibling-count() and sibling-index()",
+      "transition-behavior"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use popover=\"manual\" so the notification stays visible until explicitly closed or timed out by a script.",
+      "MANDATORY: Ensure that the information in the toast can be identified by other means, so that if it is part of a pattern that disappears after a short period of time, people can still identify the information without the toast being presen…",
+      "DO use a container to manage the stacking of multiple toasts. Since popovers in the Top Layer ignore parent z-index, you must position them individually or within a common layout group.",
+      "DO add toast notifications consistently to the same container in the page, so that people using assistive technologies can consistently locate them.",
+      "DO make the container a region, with an accessible name, so that it can be easily identified using a screen reader. For example: `<div role=\"region\" aria-label=\"Notifications\"></div>`.",
+      "DO use `ariaNotify()` to announce the content present in toasts that are displayed. This ensures that people using screen readers, who cannot see the screen, are aware of the presence of toast messages"
+    ],
+    "path": "guides/ui-components/persistent-toast-notifications.md"
+  },
+  {
+    "id": "persistent-top-layer-ui",
+    "category": "ui-behaviors",
+    "title": "Persistent Top Layer UI",
+    "description": "Keep a modal dialog, fullscreen element, or native popover visibly open and functionally active when its underlying DOM node is moved or reparented in the DOM.",
+    "features": [
+      "moveBefore()"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use moveBefore to ensure the <dialog> or popover stays open.",
+      "MANDATORY: For `<dialog>` elements in unsupported browsers, the traditional move will close the dialog. If you need it to remain open, you must manually re-open it after the move."
+    ],
+    "path": "guides/ui-behaviors/persistent-top-layer-ui.md"
+  },
+  {
+    "id": "physics-based-easing",
+    "category": "ui-behaviors",
+    "title": "Physics Based Easing",
+    "description": "Create custom, physics-based animation and transition effects, like bounce and spring, that feel more natural and engaging than traditional easing curves.",
+    "features": [
+      "linear() easing"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Traditional CSS easing functions like `ease-in` or `cubic-bezier()` are limited to simple curves, making it impossible to create complex physics-based effects like bounces or springs. The `linear()` timing function solves this by allowing …"
+    ],
+    "path": "guides/ui-behaviors/physics-based-easing.md"
+  },
+  {
+    "id": "platform-controls-dismiss-dialog",
+    "category": "ui-behaviors",
+    "title": "Platform Controls Dismiss Dialog",
+    "description": "Create a modal dialog that can be closed via standard platform-specific user actions, such as pressing the `Esc` key on desktop platforms, or a \"back\" or \"dismiss\" gesture on mobile platforms",
+    "features": [
+      "<dialog closedby>"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "When a modal dialog is open, users expect to use familiar controls to dismiss them: pressing the <kbd>Esc</kbd> key on a keyboard, using the back button or gesture on mobile platforms, or a dismiss gesture with assistive technologies."
+    ],
+    "path": "guides/ui-behaviors/platform-controls-dismiss-dialog.md"
+  },
+  {
+    "id": "position-aware-tooltips",
+    "category": "ui-atoms",
+    "title": "Position Aware Tooltips",
+    "description": "Build tooltips and popovers with directional arrows (or other visual styling) that automatically point the correct way when the element flips to a fallback position.",
+    "features": [
+      "Anchor position container queries",
+      "Popover"
+    ],
+    "related": [
+      "viewport-aware-dropdowns"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "When building tooltips or popovers with CSS Anchor Positioning, the browser can automatically \"flip\" the element to a fallback position if it would otherwise overflow the viewport. When this happens, you may want to adjust the style of the…"
+    ],
+    "path": "guides/ui-atoms/position-aware-tooltips.md"
+  },
+  {
+    "id": "precise-text-alignment",
+    "category": "visual-design",
+    "title": "Precise Text Alignment",
+    "description": "Achieve precise vertical alignment with text of any font. For example, exactly equal visual padding above and below text, or aligning text perfectly flush with adjacent icons or images.",
+    "features": [
+      "text-box"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Apply `text-box-trim: trim-both` (or the `text-box` shorthand) to the element containing the text.",
+      "MANDATORY: Specify which metrics to use for trimming with `text-box-edge`. For most UI alignment, use `cap alphabetic`.",
+      "DO use this to achieve visual vertical centering in flex or grid containers.",
+      "DO use it to ensure that your CSS `padding` values match the visual gap between the text and the container edge.",
+      "DO NOT use it on long-form body text where traditional line-spacing is necessary for readability. It is best suited for headings, buttons, and UI labels.",
+      "MANDATORY: The bottom edge must also be defined, even though only the top is trimmed."
+    ],
+    "path": "guides/visual-design/precise-text-alignment.md"
+  },
+  {
+    "id": "prerendering-custom-elements",
+    "category": "html",
+    "title": "Pre-rendering custom elements",
+    "description": "Server-render a custom element, then hydrate it in place without re-rendering or a flash of unstyled content.",
+    "features": [
+      "Declarative shadow DOM"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Pre-rendering means shipping a custom element's markup — including its shadow tree — from the server, so the component is styled and structured *before* any JavaScript runs. The main platform primitive for this is **Declarative Shadow DOM …"
+    ],
+    "path": "guides/html/prerendering-custom-elements.md"
+  },
+  {
+    "id": "prevent-page-scroll-under-modal-dialog",
+    "category": "ui-behaviors",
+    "title": "Prevent the Page Underneath a Modal Dialog from Scrolling",
+    "description": "Prevent the underlying page from scrolling while a modal dialog is open.",
+    "features": [
+      "overscroll-behavior",
+      "<dialog>",
+      "::backdrop",
+      ":modal"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Prevent scroll gestures inside the modal (even when its content",
+      "MANDATORY: ::backdrop defaults to overflow: visible (not a scroll container).",
+      "MANDATORY: Set `overscroll-behavior: contain` on the `<dialog>` element itself (using the `dialog:modal` selector) and the `dialog::backdrop`. Without this declaration, scroll gestures over the backdrop or inside the dialog will still chai…",
+      "MANDATORY: Set `overflow: hidden` (or `overflow: auto`) on `dialog::backdrop` so that it becomes a scroll container. Without this declaration `::backdrop` defaults to `overflow: visible` and `overscroll-behavior` will have no effect.",
+      "DO NOT use `overflow: clip` or `overflow: visible` on `dialog::backdrop` or `dialog`. Neither value establishes a scroll container, so `overscroll-behavior` will not apply.",
+      "DO NOT apply `overflow: hidden` or `position: fixed` to `<html>` or `<body>` to lock background scrolling when a dialog opens. Mutating root overflow removes the page scrollbar (causing horizontal layout shift), can reset or jump the page …"
+    ],
+    "path": "guides/ui-behaviors/prevent-page-scroll-under-modal-dialog.md"
+  },
+  {
+    "id": "progress",
+    "category": "ui-components",
+    "title": "Build a Styled Progress Bar",
+    "description": "Build a styled progress bar that communicates completion of a task or process, in both determinate and indeterminate states.",
+    "features": [
+      "accent-color",
+      "<progress>",
+      "revert-rule",
+      "Container queries (size)",
+      "Individual transform properties"
+    ],
+    "related": [
+      "progress-ring",
+      "spinner"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use `appearance: none` to enable custom styling.",
+      "MANDATORY: Do NOT group `-webkit-` and `-moz-` pseudo-elements in the same rule. The rule will be deemed invalid and will be ignored. `:is()` and `:where()` do not help here, as they don't support pseudo-elements.",
+      "DO ensure proper contrast between the progress bar and track when adding custom styles."
+    ],
+    "path": "guides/ui-components/progress.md"
+  },
+  {
+    "id": "progress-ring",
+    "category": "ui-components",
+    "title": "Progress ring",
+    "description": "Build a progress ring component that visually represents the completion status of a task or process, with support for content in the center and brand-consistent styling.",
+    "features": [
+      "<progress>",
+      "Conic gradients",
+      "Masks",
+      "Registered custom properties",
+      "background-clip: border-area",
+      "attr()"
+    ],
+    "related": [
+      "spinner"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "A progress ring (or circular progress bar) provides visual feedback on the status of a task. Unlike a linear progress bar, its circular shape is ideal for dashboards, card components, or anywhere space is constrained."
+    ],
+    "path": "guides/ui-components/progress-ring.md"
+  },
+  {
+    "id": "pull-to-reveal",
+    "category": "ui-atoms",
+    "title": "Pull to Reveal",
+    "description": "Build a pull-to-reveal feature that would enable the user to pull down on the screen to reveal more content, like a search bar.",
+    "features": [
+      "scroll-initial-target",
+      "Scroll snap"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: give every pull to reveal action a visible button (or menu item) that performs the same action with a single click or the Enter key, as WCAG 2.5.1 Pointer Gestures requires for path-based gestures. Make each button at least 24×2…",
+      "DO use `scroll-initial-target: nearest` when you want to draw the user's attention to a specific part of a scrollable area upon load and intentionally hide peripheral UI units like a search bar at the very top.",
+      "DO NOT confuse this with accessibility focus. This property only moves the visual viewport; it does not move the keyboard focus. You must manually manage `element.focus()` if the target is intended to be the starting point for keyboard use…",
+      "DO NOT use this if you need a smooth \"scrolling\" animation on load; this property is discrete and sets the position instantly during the layout phase.",
+      "DO NOT set `scroll-initial-target` on multiple elements within the same scrollable container. If multiple elements specify `scroll-initial-target: nearest`, the browser selects the one that appears first in the DOM tree order.",
+      "DO account for the Precedence Hierarchy: A URL fragment (e.g., `example.com/#top`) and the container-level `scroll-start` property both take precedence over `scroll-initial-target`."
+    ],
+    "path": "guides/ui-atoms/pull-to-reveal.md"
+  },
+  {
+    "id": "reduce-style-repetition",
+    "category": "css",
+    "title": "Reduce Style Repetition with CSS Functions",
+    "description": "Reduce excessive style repetition by encapsulating complex or dynamic styling logic into reusable functions (such as a function that computes a gradient based on a set of input parameters).",
+    "features": [
+      "@function"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Maintaining large stylesheets often leads to repetitive logic, especially when dealing with design system tokens like gradients or responsive layout patterns."
+    ],
+    "path": "guides/css/reduce-style-repetition.md"
+  },
+  {
+    "id": "required-field-feedback",
+    "category": "forms",
+    "title": "Required Field Feedback",
+    "description": "Provide error message for required form fields that were skipped or left empty *only* after user interaction, to avoid preemptive errors and ensure feedback is timely and contextually relevant to the user's flow.",
+    "features": [
+      ":user-valid and :user-invalid"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Include an icon or distinct non-color indicator alongside error text",
+      "MANDATORY: Because `:user-invalid` is a visual state, you MUST provide a JavaScript bridge to sync `aria-invalid=\"true\"` dynamically for assistive technologies when a user blurs an invalid field or attempts submission, deriving it from `:u…"
+    ],
+    "path": "guides/forms/required-field-feedback.md"
+  },
+  {
+    "id": "resolution-optimized-pseudo-elements",
+    "category": "performance",
+    "title": "Resolution Optimized Pseudo Elements",
+    "description": "Use resolution-optimized images in CSS pseudo-elements (such as `::before` and `::after`) to reduce the number of DOM nodes.",
+    "features": [
+      "image-set()"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Always order your formats from most optimized (AVIF) to least optimized (JPEG/PNG).",
+      "MANDATORY: Fallback for browsers that do not support image-set()"
+    ],
+    "path": "guides/performance/resolution-optimized-pseudo-elements.md"
+  },
+  {
+    "id": "respect-os-text-scale",
+    "category": "accessibility",
+    "title": "Respect Operating System Text Scale",
+    "description": "Respect the operating system's text scale preference for a page so font sizes, layout, and rem-based measurements follow the user's accessibility settings.",
+    "features": [
+      "<meta name=\"text-scale\">"
+    ],
+    "related": [
+      "fluid-scaling"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Users with visual impairments often configure text scaling at the operating system level (such as Dynamic Type on iOS or Font Size scaling on Android/ChromeOS). By default, mobile browsers ignore these OS-level accessibility settings to pr…"
+    ],
+    "path": "guides/accessibility/respect-os-text-scale.md"
+  },
+  {
+    "id": "responsive-design",
+    "category": "css",
+    "title": "Responsive design",
+    "description": "Build UI that adapts to container and viewport size, including container queries, dynamic viewport units, aspect ratios, and responsive typography.",
+    "features": [
+      "Container queries (size)",
+      "Small, large, and dynamic viewport units",
+      "aspect-ratio",
+      "min(), max(), and clamp()",
+      "Viewport units"
+    ],
+    "related": [
+      "size-aware-styling",
+      "css-layout",
+      "fluid-scaling"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DO combine viewport-relative and font-relative units in `clamp()` for font sizes that scale with the viewport size while ensuring they stay within a desired range. For example, `clamp(2rem, 1rem + 5vw, 4rem)`. Adjust the proportion of view…",
+      "DON'T use `vw` alone for font-size without `clamp()`, as it can scale text too small or too large on extreme screens."
+    ],
+    "path": "guides/css/responsive-design.md"
+  },
+  {
+    "id": "responsive-table",
+    "category": "ui-atoms",
+    "title": "Responsive tables",
+    "description": "Build a data table that presents tabular data with proper header semantics, and remains readable and navigable on small screens and with assistive technologies.",
+    "features": [
+      "Sticky positioning",
+      "Container queries (size)"
+    ],
+    "related": [
+      "single-line-overflow"
+    ],
+    "baseline": "unknown",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Hide column header from layout and screen readers.",
+      "MANDATORY: If using non-text content, provide the accessible name (after the /) which ensures screen readers hear the text alternative.",
+      "MANDATORY: Map the label for each column"
+    ],
+    "path": "guides/ui-atoms/responsive-table.md"
+  },
+  {
+    "id": "rich-media-picker",
+    "category": "forms",
+    "title": "Rich Media Picker (Customizable Select)",
+    "description": "Create a custom select component whose options can contain complex HTML formatting (e.g. images, icons, and other rich formatting) rather than just plain text.",
+    "features": [
+      "Customizable <select>"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Provide multiple visual indicators (e.g., prominent background color and bold title font) to communicate the checked state cleanly",
+      "DO use `appearance: base-select` when you need complex options layouts (icons, descriptions, images) that was previously only possible with heavy JavaScript UI frameworks.",
+      "DO NOT use ad-hoc elements if you notice performance lags; the browser handles native keyboard focus natively.",
+      "DON'T use z-index on the picker. The picker renders in the top-layer, meaning it overrides relative `z-index` of page content.",
+      "DO hide secondary details (like descriptions) in the button state if they take too much space, by styling `.custom-select selectedcontent .option-desc { display: none; }`.",
+      "MANDATORY: When the select is expanded and the list of options are visible, there must be a way to visibly identify which option is selected. Examples of how this could be achieved include: using a custom icon, adding a sufficiently contra…"
+    ],
+    "path": "guides/forms/rich-media-picker.md"
+  },
+  {
+    "id": "same-document-transitions",
+    "category": "ui-behaviors",
+    "title": "Same Document Transitions",
+    "description": "Visually connect persisting elements across different page states or navigations in a Single Page Application (SPA) (e.g. expanding a product thumbnail into a full-bleed hero image) by smoothly morphing their size, position, or other styling properties.",
+    "features": [
+      "View transitions"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Wrap the update in startViewTransition",
+      "MANDATORY Accessibility Routing: Route focus to the newly revealed heading to announce context and preserve logical tab flow",
+      "MANDATORY Accessibility Routing: Route focus after the view transition resolves",
+      "DO NOT specify too many transitions. Only use shared elements for primary content that the user is actively tracking (e.g., hero images, headings).",
+      "DO remove temporary `view-transition-name` values after the transition finishes to avoid side effects on future transitions.",
+      "DO NOT transition elements with active animations. View transitions operate on snapshots, so any animations will appear to be paused during the view transition."
+    ],
+    "path": "guides/ui-behaviors/same-document-transitions.md"
+  },
+  {
+    "id": "schedule-tasks-by-priority",
+    "category": "performance",
+    "title": "Schedule Tasks By Priority",
+    "description": "Schedule, reprioritize, or abort queued tasks across priority levels so critical user input runs ahead of background work.",
+    "features": [
+      "Scheduler API"
+    ],
+    "related": [
+      "break-up-long-tasks"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "When building complex web applications, tasks have different levels of urgency. Completing tasks for the current view is more important than sending analytics or prefetching assets. The Prioritized Task Scheduling API (`scheduler.postTask(…"
+    ],
+    "path": "guides/performance/schedule-tasks-by-priority.md"
+  },
+  {
+    "id": "scoped-component-transitions",
+    "category": "ui-behaviors",
+    "title": "Scoped Component Transitions",
+    "description": "Animate state changes inside a single component (a card, list, panel, or other subtree) while the rest of the page remains interactive, and other transitions run concurrently.",
+    "features": [
+      "Element-scoped view transitions",
+      "View transitions"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Respect user preference for reduced motion",
+      "MANDATORY: Call startViewTransition on the component element, not document",
+      "MANDATORY: Call `startViewTransition()` on the component root element rather than `document` so external `position: fixed` elements and `[popover]` overlays remain layered on top and the rest of the page stays interactive.",
+      "MANDATORY: Preserve and move existing DOM nodes (rather than recreating them with `innerHTML`) when using `view-transition-name: match-element`, as `match-element` tracks DOM node identity.",
+      "MANDATORY: Respect user preferences for reduced motion using `@media (prefers-reduced-motion: reduce)` by setting `animation: none !important` on `::view-transition-group(*)`, `::view-transition-old(*)`, and `::view-transition-new(*)`.",
+      "MANDATORY: Preserve keyboard focus when removing a focused element during a transition by shifting focus to an adjacent item or control inside the update callback."
+    ],
+    "path": "guides/ui-behaviors/scoped-component-transitions.md"
+  },
+  {
+    "id": "scroll-completion-effects",
+    "category": "ui-behaviors",
+    "title": "Triggering Effects After Programmatic Scrolling Completes",
+    "description": "Trigger visual effects, animations, or focus changes on a target element only after a smooth programmatic scroll to that element has finished.",
+    "features": [
+      "Scroll method promises",
+      "scrollIntoView()"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Await the `Promise` returned directly by `scrollIntoView()`, `scroll()`, `scrollTo()`, or `scrollBy()` rather than guessing scroll durations with `setTimeout()`.",
+      "DO NOT wrap `scrollend` in a manual `new Promise()` as your primary implementation—`scrollend` does not fire when the target is already in view and no scroll distance is traveled, whereas scroll method promises resolve automatically in tha…",
+      "DON'T provide important information solely through visual design updates upon completion of programmatic scrolling. If there is important information that needs to be conveyed as a result of this interaction, ensure that this is available …"
+    ],
+    "path": "guides/ui-behaviors/scroll-completion-effects.md"
+  },
+  {
+    "id": "scroll-entry-exit-effects",
+    "category": "ui-behaviors",
+    "title": "Add entry and exit effects to elements as they enter or exit the scrollport",
+    "description": "Create fade-in, scale-up, or other complex reveal-type effects on elements as they enter and exit the scrollport (or viewport) while the user is scrolling.",
+    "features": [
+      "Scroll-driven animations"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO include feature detection: Not all browsers support scroll-driven animations. Use `@supports ((animation-timeline: view()) and (animation-range: entry))` to check for support and provide a fallback for browsers that don't support it.",
+      "DO NOT use the `scroll-timeline-polyfill` package for the fallback strategy as it is not feature complete and has a lot of known issues.",
+      "DO respect user preferences: Some users prefer to have less motion on the web. Use the `prefers-reduced-motion` media query to disable or reduce your animations for these users.",
+      "DO try to animate only performant CSS properties: For the smoothest animations, stick to animating properties that can be handled by the browser's compositor thread, such as `transform` and `opacity`. Animating other properties like `width…",
+      "DO use the correct declaration order: When using the `animation` shorthand property, declare `animation-timeline` and `animation-range` *after* it to prevent the shorthand from resetting them.",
+      "DO use a CSS `<dashed-ident>` for the name."
+    ],
+    "path": "guides/ui-behaviors/scroll-entry-exit-effects.md"
+  },
+  {
+    "id": "scroll-position-aware-elements",
+    "category": "ui-atoms",
+    "title": "Scroll Position Aware Elements",
+    "description": "Build floating buttons or widgets (back-to-top, scroll-to-bottom, chat launchers, etc.) that appear and disappear based on whether the user has scrolled at all.",
+    "features": [
+      "Container scroll-state queries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Improve the user experience of floating buttons, like a \"Back to Top\" link, by showing them only when they are useful. This guide shows how to build these elements using CSS `container-scroll-state-queries`, which allows styling elements b…"
+    ],
+    "path": "guides/ui-atoms/scroll-position-aware-elements.md"
+  },
+  {
+    "id": "scroll-progress-indicator",
+    "category": "ui-atoms",
+    "title": "Build a Scroll Progress Indicator",
+    "description": "Create a scroll progress bar, stepped progress tracker, or any visual affordance that communicates how far through a page or section the user has scrolled.",
+    "features": [
+      "Scroll-driven animations"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO include feature detection: Not all browsers support scroll-driven animations. Use `@supports (animation-timeline: scroll())` to check for support and provide a fallback for browsers that don't support it.",
+      "DO NOT use the `scroll-timeline-polyfill` package for the fallback strategy as it is not feature complete and has a lot of known issues.",
+      "DO keep purely decorative indicators out of assistive technology reading flows: An empty element styled only with CSS needs nothing extra. If the indicator contains text or images, apply `aria-hidden=\"true\"` to it.",
+      "DO respect user preferences: Some users prefer to have less motion on the web. Use the `prefers-reduced-motion` media query to disable or reduce your animations for these users.",
+      "DO try to animate only performant CSS properties: For the smoothest animations, stick to animating properties that can be handled by the browser's compositor thread, such as `transform` and `opacity`. Animating other properties like `width…",
+      "DO use the correct declaration order: When using the `animation` shorthand property, declare `animation-timeline` *after* it to prevent the shorthand from resetting the timeline."
+    ],
+    "path": "guides/ui-atoms/scroll-progress-indicator.md"
+  },
+  {
+    "id": "scroll-snap-realtime-feedback",
+    "category": "ui-behaviors",
+    "title": "Scroll Snap Real-Time Feedback",
+    "description": "Provide real-time visual feedback in linked UI elements while a user scrolls through snap-aligned content, before the scroll gesture completes.",
+    "features": [
+      "Scroll snap events",
+      "Scroll snap",
+      "focusgroup"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Provide a fallback for browsers without support, or the linked UI will desynchronize from the content.",
+      "DO simulate the real-time nature of `scrollsnapchanging` with a `scroll` event listener coupled with `requestAnimationFrame` and geometric distance calculations to determine the closest snap target while the user is actively scrolling.",
+      "DO NOT forget to clean up stale pending classes"
+    ],
+    "path": "guides/ui-behaviors/scroll-snap-realtime-feedback.md"
+  },
+  {
+    "id": "scroll-snap-state-sync",
+    "category": "ui-behaviors",
+    "title": "Scroll Snap State Sync",
+    "description": "Synchronize navigation indicators, linked content panels, and analytics tracking with the actively snapped item in a scrollable container.",
+    "features": [
+      "Scroll snap events",
+      "Scroll snap"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Synchronizing UI state with a scrollable container's snap position traditionally required complex scroll event listeners, manual calculations of scroll offsets, and intersection observers. The `scrollsnapchange` event provides a native, ef…"
+    ],
+    "path": "guides/ui-behaviors/scroll-snap-state-sync.md"
+  },
+  {
+    "id": "scroll-target-on-load",
+    "category": "ui-behaviors",
+    "title": "Set a scroll target for the initial render",
+    "description": "Build a scrollable list of elements (e.g. a carousel of images or a chat conversation thread) that can be displayed with a particular element scrolled into view on the initial render.",
+    "features": [
+      "scroll-initial-target",
+      "scrollIntoView()"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `scroll-initial-target` for \"middle-start\" experiences, such as a calendar starting on the current day or a gallery starting on a specific image.",
+      "DO NOT confuse this with accessibility focus. This property only moves the visual viewport; it does not move the keyboard focus. You must manually manage `element.focus()` if the target is intended to be the starting point for keyboard use…",
+      "DO NOT use this if you need a smooth \"scrolling\" animation on load; this property is discrete and sets the position instantly during the layout phase.",
+      "DO NOT set `scroll-initial-target` on multiple elements within the same scrollable container. If multiple elements specify `scroll-initial-target: nearest`, the browser selects the one that appears first in the DOM tree order.",
+      "DO provide dimensions for media. Since the scroll position is calculated during initial layout, ensure images or videos have `aspect-ratio` or fixed `height`/`width` to prevent the target from shifting after the media loads.",
+      "DO account for the Precedence Hierarchy: A URL fragment (e.g., `example.com/#top`) and the container-level `scroll-start` property both take precedence over `scroll-initial-target`."
+    ],
+    "path": "guides/ui-behaviors/scroll-target-on-load.md"
+  },
+  {
+    "id": "scrollability-affordance-hints",
+    "category": "ui-atoms",
+    "title": "Scrollability Affordance Hints",
+    "description": "Build scroll shadows or fading edges that appear only when there's actually more content to scroll to in that direction.",
+    "features": [
+      "Container scroll-state queries",
+      "Scroll-driven animations"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO NOT add indicator elements to the markup. The scroller's own `::before` and `::after` are its first and last children, so `position: sticky` keeps them at the edges of the scrollport. Their negative margins cancel out their height, so t…",
+      "MANDATORY: Register `--fade-start` and `--fade-end` with `@property`. Unregistered custom properties do not interpolate, so the fades would jump."
+    ],
+    "path": "guides/ui-atoms/scrollability-affordance-hints.md"
+  },
+  {
+    "id": "scrollspy",
+    "category": "ui-components",
+    "title": "Build a Scrollspy Navigation",
+    "description": "Highlight the currently visible section of a page in a navigation menu",
+    "features": [
+      "Scroll marker target pseudo-classes",
+      "scroll-target-group"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: The container of markers must have scroll-target-group: auto",
+      "MANDATORY: Use :target-current to style the link whose target is in view.",
+      "MANDATORY: Each section must have a unique ID matching a link fragment in the <nav> and tabindex=\"-1\" so it can receive focus.",
+      "DO use `scroll-target-group: auto` on a dedicated container for navigation links: This ensures the browser knows which links should be tracked.",
+      "DO ensure targets have unique `id` attributes matching the links' `href` attributes.",
+      "DO provide enough vertical space for sections: `scroll-target-group` most clearly identifies the visible target when sections are large enough that only one or two are visible at a time."
+    ],
+    "path": "guides/ui-components/scrollspy.md"
+  },
+  {
+    "id": "scrollytelling",
+    "category": "ui-behaviors",
+    "title": "Scrollytelling",
+    "description": "Animate visual properties on a target element — such as fading a backdrop, shifting a background color, or to create scrollytelling experiences — driven entirely by the scrollport position of a completely different element.",
+    "features": [
+      "Scroll-driven animations"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY Copy-Paste Safety: Disable continuous storytelling motion for sensitive users",
+      "DO include feature detection: Not all browsers support scroll-driven animations. Use `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))` to check for support and provide a fallback for browsers that don't support it.",
+      "DO NOT use the `scroll-timeline-polyfill` package for the fallback strategy as it is not feature complete and has a lot of known issues.",
+      "DO respect user preferences: Some users prefer to have less motion on the web. Use the `prefers-reduced-motion` media query to disable or reduce your animations for these users.",
+      "DO try to animate only performant CSS properties: For the smoothest animations, stick to animating properties that can be handled by the browser's compositor thread, such as `transform` and `opacity`. Animating other properties like `width…",
+      "DO use the correct declaration order: When using the `animation` shorthand property, declare `animation-timeline` and `animation-range` *after* it to prevent the shorthand from resetting the timeline."
+    ],
+    "path": "guides/ui-behaviors/scrollytelling.md"
+  },
+  {
+    "id": "search-hidden-content",
+    "category": "ui-behaviors",
+    "title": "Search hidden content",
+    "description": "Hide content from view using patterns such as accordions, tabs, and \"Read more\" sections, while ensuring the hidden text reveals itself during native \"Find in page\" searches, allows search engine indexing, supports URL fragment deep links, and maintains ARIA accessibility.",
+    "features": [
+      "<details>",
+      "Mutually exclusive <details> elements",
+      "hidden=\"until-found\""
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO apply borders, padding, and backgrounds to nested child wrappers rather than directly to the element with the `hidden=\"until-found\"` attribute. This prevents unintended layout shifts or visual remnants while the element is hidden.",
+      "DO NOT apply `display: none`, `visibility: hidden`, or any associated `display` or `visibility` CSS properties directly to elements with the `hidden=\"until-found\"` attribute. This breaks the native functionality and permanently hides the c…",
+      "DO NOT use `hidden=\"until-found\"` for sensitive information, internal data tokens, or irrelevant data that should not be exposed via search.",
+      "DO NOT use `hidden=\"until-found\"` as a replacement for \"screen reader only\" (.sr-only) text.",
+      "DO NOT avoid `hidden=\"until-found\"` because of missing browser support, as its accessibility benefits far outweigh the cost of implementing a fallback.",
+      "MANDATORY: also update any aria references to this element."
+    ],
+    "path": "guides/ui-behaviors/search-hidden-content.md"
+  },
+  {
+    "id": "select-menu-interaction",
+    "category": "forms",
+    "title": "Select Menu Interaction",
+    "description": "Validate that a non-default option has been chosen in a select menu only after the user has interacted with the control.",
+    "features": [
+      ":user-valid and :user-invalid"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "For mandatory dropdowns (e.g., \"Choose a Country\"), standard validation flags the field as invalid immediately if the default option has an empty value. This can create visual noise. We want to show the error only after the user has intera…"
+    ],
+    "path": "guides/forms/select-menu-interaction.md"
+  },
+  {
+    "id": "selector-atrule-combinations",
+    "category": "css",
+    "title": "Selector & @-rule Combinations",
+    "description": "Target elements based on the intersection or union of selectors and conditional @-rules while minimizing repetition.",
+    "features": [
+      "Container style queries"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "We often need to combine filtering criteria of different types, e.g. selectors + media queries, media queries + container queries, and so on."
+    ],
+    "path": "guides/css/selector-atrule-combinations.md"
+  },
+  {
+    "id": "shadow-dom",
+    "category": "html",
+    "title": "Shadow DOM, Templates & Slots",
+    "description": "Encapsulate a component's DOM and styles with Shadow DOM, construct the tree efficiently with HTML templates, and project consumer content with slots.",
+    "features": [
+      "Shadow DOM",
+      "<slot>"
+    ],
+    "related": [
+      "web-components"
+    ],
+    "baseline": "unknown",
+    "hub": false,
+    "essentials": [
+      "A shadow root is an encapsulated DOM subtree attached to a host element: styles inside it do not leak out, and page styles do not leak in (except inherited properties). Templates construct the tree efficiently; slots project Light DOM cont…"
+    ],
+    "path": "guides/html/shadow-dom.md"
+  },
+  {
+    "id": "shaped-cutouts",
+    "category": "visual-design",
+    "title": "Shaped Cutouts",
+    "description": "Combine multiple shapes to create complex cutouts or 'knockout' effects in elements, such as adding a notch to an element.",
+    "features": [
+      "Masks"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "CSS Masking allows you to clip an element to a custom shape, such as adding a notch to a card or creating a shaped border. When combining shapes for complex layouts, choose your masking strategy based on the type of content the element con…"
+    ],
+    "path": "guides/visual-design/shaped-cutouts.md"
+  },
+  {
+    "id": "shrinking-header-on-scroll",
+    "category": "ui-atoms",
+    "title": "Shrinking header on scroll",
+    "description": "Smoothly animate a fixed header or full-page cover on scroll to dynamically shrink, gain shadows, and transform its layout over a predefined scroll distance.",
+    "features": [
+      "Scroll-driven animations"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO include feature detection: Not all browsers support scroll-driven animations. Use `@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%))` to check for support and provide a fallback for browsers that don't support it.",
+      "DO NOT use the `scroll-timeline-polyfill` package for the fallback strategy as it is not feature complete and has a lot of known issues.",
+      "DO respect user preferences: Some users prefer to have less motion on the web. Use the `prefers-reduced-motion` media query to disable or reduce your animations for these users.",
+      "DO try to animate only performant CSS properties: For the smoothest animations, stick to animating properties that can be handled by the browser's compositor thread, such as `transform` and `opacity`. Animating other properties like `width…",
+      "DO use the correct declaration order: When using the `animation` shorthand property, declare `animation-timeline` and `animation-range` *after* it to prevent the shorthand from resetting the timeline."
+    ],
+    "path": "guides/ui-atoms/shrinking-header-on-scroll.md"
+  },
+  {
+    "id": "single-line-overflow",
+    "category": "ui-atoms",
+    "title": "Single-line text overflow",
+    "description": "Show text that must stay on one line, such as a tab label, table cell, navigation item, or file name, in a space it may not fit, without breaking the layout or losing the text.",
+    "features": [
+      "Text overflow",
+      "Container queries (size)",
+      "Scroll-driven animations",
+      "Container style queries",
+      "Masks",
+      "interpolate-size",
+      "Resize observer",
+      "Registered custom properties",
+      "Individual transform properties"
+    ],
+    "related": [
+      "interest-triggered-tooltips"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO NOT use a single gradient as the mask. A mask is clipped to the border box by default, so it also hides the element's focus outline, which is outside the box.",
+      "DO NOT rely on `title` alone: it is unreachable from the keyboard and on touch.",
+      "DO NOT use a scroll-state query (`scrollable`) for this: the spec excludes `overflow: hidden` containers, so a browser that matches today may stop."
+    ],
+    "path": "guides/ui-atoms/single-line-overflow.md"
+  },
+  {
+    "id": "size-aware-styling",
+    "category": "css",
+    "title": "Size Aware Styling",
+    "description": "Build a component whose styles can be conditionally dependent on its own width or height, rather than the width or height of the viewport. For example a card component that can change its layouts depending on how large it is, or a call-to-action button that can conditionally display helper text based on its width.",
+    "features": [
+      "Container queries (size)"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Size-aware styling allows components to change their layout or appearance based on the space available to them, rather than the size of the whole screen. This is useful for components like cards or navigation bars that might be placed in d…"
+    ],
+    "path": "guides/css/size-aware-styling.md"
+  },
+  {
+    "id": "slider",
+    "category": "forms",
+    "title": "Brand-Consistent Range Slider",
+    "description": "Style a native range slider with custom track, thumb, fill, and focus states while preserving native functionality and accessibility.",
+    "features": [
+      "accent-color",
+      "<input type=\"range\">",
+      "appearance",
+      "progress()",
+      "attr()",
+      ":dir()"
+    ],
+    "related": [
+      "position-aware-tooltips",
+      "brand-consistent-forms"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Use a labeled `<input type=\"range\">` rather than recreating a slider with `<div>` elements or custom pointer handlers. The native control preserves keyboard and pointer interaction, touch behavior, and accessibility support. Configure `min…"
+    ],
+    "path": "guides/forms/slider.md"
+  },
+  {
+    "id": "sms-otp-form",
+    "category": "forms",
+    "title": "SMS OTP form verification",
+    "description": "Verify user phone numbers and one-time passcodes delivered over SMS with automatic code extraction and accessible form input.",
+    "features": [
+      "WebOTP",
+      "inputmode",
+      "AbortController and AbortSignal",
+      "Permissions policy"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Use a single input with type=\"text\", inputmode=\"numeric\", and autocomplete=\"one-time-code\"",
+      "MANDATORY: Abort any in-flight WebOTP request when the form is submitted"
+    ],
+    "path": "guides/forms/sms-otp-form.md"
+  },
+  {
+    "id": "sortable-table",
+    "category": "ui-behaviors",
+    "title": "Sortable Table",
+    "description": "Progressively enhance a data table with behaviors that allow users to sort rows by clicking on column headers.",
+    "features": [
+      "Invoker commands",
+      "View transitions",
+      "Element-scoped view transitions",
+      "moveBefore()"
+    ],
+    "related": [
+      "move-dom-element-without-losing-state",
+      "responsive-table",
+      "dynamic-sort",
+      "icons"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Put a `<button type=\"button\">` inside each sortable `<th scope=\"col\">`. Do not make the `<th>` itself clickable, and do not use `<a>` or `role=\"button\"`.",
+      "MANDATORY: Move the existing `<tr>` elements within the `<tbody>`. Do not rebuild the table or `<tbody>` with `innerHTML` or a re-render: that discards focus and state inside rows and breaks view transitions, which match old and new elemen…",
+      "DO NOT fake the order with CSS `order`; DOM order must match visual order for keyboard and screen reader users.",
+      "DO NOT put `aria-live` on the table: it would announce every moved row. Use the single `role=\"status\"` element instead, hidden visually (not with `display: none`) using `clip-path: inset(50%)` and a 1px size.",
+      "DO NOT re-render the `<tbody>` or `<table>` on sort; it discards focus and state and breaks view transitions.",
+      "DO NOT put `aria-live` on the table, or announce each row."
+    ],
+    "path": "guides/ui-behaviors/sortable-table.md"
+  },
+  {
+    "id": "spatial-navigation",
+    "category": "ui-behaviors",
+    "title": "Spatial Navigation (Directional Keypad Focus)",
+    "description": "Implement accessible spatial navigation using arrow keys that works correctly in different layout modes (grid etc)",
+    "features": [
+      "scrollIntoView()"
+    ],
+    "related": [
+      "accessibility",
+      "css-layout"
+    ],
+    "baseline": "unknown",
+    "hub": false,
+    "essentials": [
+      "Directional focus navigation (using arrow keys or D-Pads) enables keyboard-only and alternative-input users to navigate interactive items based on their visual 2D layout. It is highly beneficial for spatial user interfaces (such as media r…"
+    ],
+    "path": "guides/ui-behaviors/spatial-navigation.md"
+  },
+  {
+    "id": "spinner",
+    "category": "ui-components",
+    "title": "Loading spinner",
+    "description": "Build a loading spinner that communicates busy state to all users, respects reduced-motion preferences, and animates efficiently.",
+    "features": [
+      "prefers-reduced-motion media query",
+      "Conic gradients",
+      "<progress>",
+      "Registered custom properties",
+      "background-clip: border-area"
+    ],
+    "related": [
+      "progress-ring"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "A loading spinner (or activity indicator) informs users that a process is underway when the exact duration is unknown. Unlike a progress ring, a spinner is \"indeterminate\" and typically uses animation to signal activity."
+    ],
+    "path": "guides/ui-components/spinner.md"
+  },
+  {
+    "id": "stack-drill-down",
+    "category": "ui-components",
+    "title": "Stack Drill Down",
+    "description": "Build full-screen hierarchical navigation that lets users drill down into nested views and swipe or navigate back to return, with browser history kept in sync.",
+    "features": [
+      "inert",
+      "Intersection observer",
+      "Scroll-driven animations",
+      "Scroll snap",
+      "Scroll snap events"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO include a back button. The swipe gesture is not",
+      "MANDATORY: Opt into smooth programmatic scrolling via CSS, gated on",
+      "MANDATORY: A separate inner element is required for the parallax",
+      "MANDATORY: Wrap the animation block in @supports. Browsers without",
+      "MANDATORY: inert non-current views. Without this, tabbing",
+      "DO use the `scrollsnapchange` event (with an `IntersectionObserver` fallback — see \"Fallback strategies\") as the source of truth for \"the active view changed\", not scroll-event coordinates. Snap commit is the only event that fires consiste…"
+    ],
+    "path": "guides/ui-components/stack-drill-down.md"
+  },
+  {
+    "id": "state-aware-sticky-headers",
+    "category": "ui-atoms",
+    "title": "State-Aware Sticky Headers",
+    "description": "Build sticky section headers or navbars that visually transform when they're actually \"stuck\" at the top, changing their color scheme or gaining a shadow.",
+    "features": [
+      "Container scroll-state queries"
+    ],
+    "related": [],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Always specify a container name to avoid collisions if CQs are nested",
+      "DO NOT: Rely on `overflow-anchor: none` for elements stuck to the bottom. Scroll anchoring only compensates for layout shifts above the current scroll position, so it has no effect on bottom-stuck elements. Avoid changing box-model propert…"
+    ],
+    "path": "guides/ui-atoms/state-aware-sticky-headers.md"
+  },
+  {
+    "id": "style-parent-with-has",
+    "category": "css",
+    "title": "Style a Form Group When a Field Is Invalid with :has()",
+    "description": "Style parent elements of a form field (e.g. labels or fieldsets) when the field is invalid.",
+    "features": [
+      ":user-valid and :user-invalid"
+    ],
+    "related": [
+      "required-field-feedback"
+    ],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "Often, an error state requires styling elements *outside* the input itself—for example, changing the color of a parent `fieldset` border, highlighting the `<label>`, or showing a global error icon in the card header. Historically, this req…"
+    ],
+    "path": "guides/css/style-parent-with-has.md"
+  },
+  {
+    "id": "styling-web-components",
+    "category": "html",
+    "title": "Styling Web Components",
+    "description": "Style across the shadow boundary with :host selectors, inherited and custom properties for theming, ::slotted and ::part, and cascade layers and container queries inside components.",
+    "features": [
+      "Shadow parts",
+      ":host-context()",
+      "Cascade layers",
+      "Container queries (size)"
+    ],
+    "related": [
+      "custom-elements"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Shadow DOM is a style boundary: page rules don't reach in and component rules don't leak out, except **inherited** properties (including custom properties). Cross it deliberately through the channels below."
+    ],
+    "path": "guides/html/styling-web-components.md"
+  },
+  {
+    "id": "swipe-to-remove",
+    "category": "ui-behaviors",
+    "title": "Swipe to remove",
+    "description": "Let users act on items in a list (remove, archive, mark as read, etc.) with a horizontal swipe gesture, so they can process entries quickly without tapping a separate control.",
+    "features": [
+      "Scroll snap",
+      "scroll-initial-target",
+      "overscroll-behavior",
+      "scrollbar-width",
+      "Intersection observer",
+      "MutationObserver",
+      "Resize observer",
+      "Web animations",
+      "prefers-reduced-motion media query"
+    ],
+    "related": [
+      "swipe-to-reveal"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `mandatory` snap, not `proximity`. With `proximity`, the row can rest partially scrolled, leaving the action background half-visible.",
+      "DO set `overscroll-behavior-x: none` on the track. Without it, an over-swipe can trigger the browser's back-navigation gesture on iOS/Android.",
+      "DO commit at a threshold *before* the snap settles (e.g., `commitThreshold ≈ 0.2`) rather than waiting for the content to be fully off-screen. This lets the remove animation start during the gesture, which feels significantly more responsi…",
+      "DO drive per-item setup from an outer viewport `IntersectionObserver` rather than wiring every item up at page load. This avoids reading layout-dependent values (`clientWidth`, etc.) before items have been rendered, and keeps the active ob…",
+      "DO use a `MutationObserver` on the list when items are added dynamically (initial render after data loads, infinite scroll, server push). Without it, items appended after page load won't get wired up.",
+      "DO NOT rely on `pointerdown`/`pointermove`/`pointerup` to drive a manual transform. You'll lose the momentum, snap-back, and keyboard scrolling that native scrolling gives you for free."
+    ],
+    "path": "guides/ui-behaviors/swipe-to-remove.md"
+  },
+  {
+    "id": "swipe-to-reveal",
+    "category": "ui-behaviors",
+    "title": "Swipe to reveal",
+    "description": "Let users swipe horizontally on a list item or content pane to reveal contextual action buttons or a side menu without automatically triggering an action.",
+    "features": [
+      "overscroll-behavior",
+      "scroll-initial-target",
+      "Scroll snap",
+      "scrollbar-width"
+    ],
+    "related": [
+      "swipe-to-remove",
+      "pull-to-reveal",
+      "scroll-snap-realtime-feedback"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO use `scroll-snap-type: x mandatory` rather than `proximity`. With `proximity`, a light swipe can leave the action buttons or side menu partially exposed at rest.",
+      "DO set `overscroll-behavior: chain` on the outer horizontal swipe-to-reveal scroller (`.SwipeReveal`) so scroll can chain into the parent scroller without the revealed menu or action strip bouncing.",
+      "DO leave `overscroll-behavior: auto` (the default) on inner scrollable content panes (`.SwipeReveal-content.is-scrollable`) where you want normal bounce feedback to happen while still chaining horizontal swipes to the outer swipe scroller.",
+      "DO implement revealed actions and side-menu items as real focusable DOM controls (`<button>`, `<a>`). When `.SwipeReveal-content` is focusable or contains focusable controls, pair a `focusin` listener with `event.target.matches(':focus-vis…",
+      "DO NOT intercept `wheel`, `touchmove`, or `pointermove` events in JavaScript to manually translate the content or emulate scroll chaining. Main-thread gesture interception blocks compositor-driven scrolling, breaks native scroll momentum, …"
+    ],
+    "path": "guides/ui-behaviors/swipe-to-reveal.md"
+  },
+  {
+    "id": "switch",
+    "category": "forms",
+    "title": "Build Accessible Switch Controls",
+    "description": "Build an accessible switch with the native HTML switch attribute, falling back to a styled checkbox when not supported.",
+    "features": [
+      "<input type=\"checkbox\" switch>",
+      "accent-color"
+    ],
+    "related": [
+      "checkbox",
+      "forms",
+      "brand-consistent-forms"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "Use the HTML `switch` attribute on `<input type=\"checkbox\" switch>` with an associated `<label>` to build a binary on/off toggle that preserves native form submission, keyboard navigation, and screen reader semantics (see `checkbox` (see `…"
+    ],
+    "path": "guides/forms/switch.md"
+  },
+  {
+    "id": "tabs",
+    "category": "ui-components",
+    "title": "Tabbed interfaces",
+    "description": "Build a responsive tabbed interface with good UX when not all tabs fit on screen.",
+    "features": [
+      "focusgroup",
+      "hidden=\"until-found\"",
+      "Scroll snap",
+      "Scroll-driven animations",
+      "interpolate-size"
+    ],
+    "related": [
+      "anchor-positioning-tab-underline",
+      "search-hidden-content",
+      "scrollability-affordance-hints",
+      "menu",
+      "single-line-overflow"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "DO NOT use this or the WAI-ARIA tabs pattern for page navigation, even if it is intended to be presented as a tabbed interface.",
+      "MANDATORY: Render the initial state in the HTML: `hidden` on every panel except the selected one, and `aria-selected=\"true\"` on the selected tab. Otherwise every panel shows until script runs, overlapping when they share a grid cell.",
+      "MANDATORY: Do not indicate the selected tab with color alone (WCAG 1.4.1). Add a shape, such as an underline.",
+      "DO NOT put padding, borders, margins, or backgrounds on the panel element itself. `hidden=until-found` does not use `display: none`: it only hides the panel's contents, so a hidden panel still renders its padding, border, margin, and backg…",
+      "MANDATORY: Register `--fade-start` and `--fade-end` with `@property`. Unregistered custom properties do not interpolate, so the fades would jump."
+    ],
+    "path": "guides/ui-components/tabs.md"
+  },
+  {
+    "id": "teaser",
+    "category": "visual-design",
+    "title": "Teaser",
+    "description": "Fade out or blur the end of hard-truncated or payment-walled content so that it blends into the background behind it.",
+    "features": [
+      "Masks",
+      "lh unit",
+      "backdrop-filter",
+      "line-clamp"
+    ],
+    "related": [
+      "scrollability-affordance-hints",
+      "single-line-overflow"
+    ],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO NOT leave links or controls in the faded part: they stay focusable while they are unreadable.",
+      "MANDATORY: Put the pseudo-element on a parent of the faded element, not on the faded element itself. A `backdrop-filter` inside a masked element does not blur that element's text.",
+      "MANDATORY: Extend the pseudo-element past the text on the inline sides and at the end. `backdrop-filter` only paints inside its element, so without this bleed the blurred text is cut off in a straight line at the edges of the text.",
+      "MANDATORY: Start fading the text before the blur starts, so the fade is longer than the blur (the snippet fades over 9lh and blurs over 5lh)."
+    ],
+    "path": "guides/visual-design/teaser.md"
+  },
+  {
+    "id": "toolbar",
+    "category": "ui-components",
+    "title": "Build a toolbar",
+    "description": "Build a toolbar component that displays a set of controls for performing actions.",
+    "features": [
+      "Popover",
+      "Interest invokers",
+      "popover=\"hint\"",
+      "Anchor positioning",
+      "Async clipboard",
+      "Forced colors",
+      ":focus-visible",
+      "prefers-reduced-motion media query",
+      "Logical properties",
+      "focusgroup"
+    ],
+    "related": [
+      "navbar",
+      "menu",
+      "icons",
+      "color"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Put `role=\"toolbar\"` and an `aria-label` on the container. Wrap related controls in `role=\"group\"` with their own `aria-label`, and divide groups with `role=\"separator\"` and `aria-orientation=\"vertical\"`. If a wrapped separator …",
+      "MANDATORY: Only one item is in the tab order at a time. Put `focusgroup=\"toolbar wrap\"` on the `role=\"toolbar\"` container: the browser provides the roving tab stop, arrow-key movement across all groups (wrapping at the ends, reversed in RT…",
+      "MANDATORY: Position the hint on the axis the toolbar does not stack along: `position-area: block-end` (fallback `flip-block`) for a horizontal toolbar, `position-area: inline-end` (fallback `flip-inline`) for a vertical one. A hint placed …",
+      "DO NOT attach a hint that opens on activation to a control that already uses `aria-expanded` for something else (for example, a menu button). Give that hint its own trigger instead.",
+      "DO NOT move focus into the target when interest is shown (no `autofocus`, no `focus()` in an `interest` listener). Interest is triggered by hover or focus alone, so moving focus would fail WCAG 3.2.1 (On Focus).",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype."
+    ],
+    "path": "guides/ui-components/toolbar.md"
+  },
+  {
+    "id": "typography",
+    "category": "visual-design",
+    "title": "Typography",
+    "description": "Typography best practices for the web, including font sizing units, line height, text wrapping and balancing, and fluid type that scales with the viewport.",
+    "features": [
+      "font-size",
+      "rem",
+      "em unit",
+      "line-height",
+      "overflow-wrap",
+      "text-wrap",
+      "text-wrap: balance",
+      "text-wrap: pretty",
+      "min(), max(), and clamp()",
+      "Viewport units",
+      "Logical properties",
+      "Hyphenation",
+      "ch unit"
+    ],
+    "related": [],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "DON'T use `px` for font-size. Prefer `rem` to honor the user's browser font-size preferences (root font size), or `em`/percentages for contextual sizing.",
+      "DON'T set a fixed `height` or `block-size` on elements that contain text, such as buttons, badges, tabs and cards. Let the content set the height, with `min-block-size` if a minimum is needed, so text doesn't overflow or get clipped when u…",
+      "DO combine viewport-relative and font-relative units in `clamp()` for font sizes that scale with the viewport size while ensuring they stay within a desired range. For example, `clamp(2rem, 1rem + 5vw, 4rem)`. Adjust the proportion of view…",
+      "DON'T use `vw` alone for font-size without `clamp()`, as it can scale text too small or too large on extreme screens."
+    ],
+    "path": "guides/visual-design/typography.md"
+  },
+  {
+    "id": "usage-aware-component-variations",
+    "category": "css",
+    "title": "Semantic Component Adaptation",
+    "description": "Build components that adapt visual logic based on semantic context using CSS container style queries.",
+    "features": [
+      "Container style queries"
+    ],
+    "related": [
+      "design-token-reactivity"
+    ],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "DO NOT set `container-type` for style queries; they query inherited custom properties on the nearest ancestor and don't require an explicit containment context.",
+      "MANDATORY: Use `@container style(--property: value)` to apply conditional styles to descendant elements. Style queries cannot match the element the property is set on — only its descendants.",
+      "DO prefer style queries over descendant selectors when the relationship must stay extensible or cross component/shadow DOM boundaries (see *Choosing the right tool* above) — but keep descendant selectors for fixed, one-off relationships wh…"
+    ],
+    "path": "guides/css/usage-aware-component-variations.md"
+  },
+  {
+    "id": "validate-input-after-interaction",
+    "category": "forms",
+    "title": "Validate Input After Interaction",
+    "description": "Show form field validation feedback (e.g. password complexity or email format requirements) only after the user has finished their initial interaction, avoiding premature errors on page load or while the user is typing.",
+    "features": [
+      ":user-valid and :user-invalid"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "HTML Constraint: DO use standard HTML5 attributes like `type=\"email\"`, `pattern`, and `required` to trigger the browser's built-in validation logic.",
+      "Visual Feedback: DO use `:user-invalid` to apply error styling only after interaction.",
+      "Positive Reinforcement: DO optionally use `:user-valid` to give a green \"success\" indicator once the requirements are met.",
+      "Error Text: DO show visible error text with the error styling, so the error isn't shown by color alone. DO start each message with an error icon that has a text alternative such as \"Error\" (the safest choice), or word every message as an e…",
+      "Error Link: DO list the error message in the field's `aria-describedby`, after any hint, only while the field is invalid, so screen readers read it with the field. A reference in the markup would read the hidden message from page load. The…",
+      "MANDATORY: Rely on standard HTML5 attributes for email fields. The error message is hidden by default and only revealed when the browser determines the user has left the field in an invalid state."
+    ],
+    "path": "guides/forms/validate-input-after-interaction.md"
+  },
+  {
+    "id": "viewport-aware-dropdowns",
+    "category": "ui-atoms",
+    "title": "Viewport-Aware Dropdowns",
+    "description": "Position dropdowns, flyouts, or contextual action panels tethered to a trigger button so they automatically flip axes at viewport edges instead of getting clipped.",
+    "features": [
+      "Anchor positioning",
+      "Popover"
+    ],
+    "related": [
+      "position-aware-tooltips",
+      "declarative-dialog-popover-control"
+    ],
+    "baseline": "limited",
+    "hub": false,
+    "essentials": [
+      "MANDATORY Accessibility Distinction: This pattern explicitly models a button group revealed inside a popover rather than a true ARIA menu. Do not apply `role=\"menu\"` or `role=\"menuitem\"` unless you fully implement the corresponding keyboar…",
+      "MANDATORY: Do not mix physical and logical keywords in `position-area`.",
+      "MANDATORY: Feature detect 'popover' on HTMLElement.prototype.",
+      "MANDATORY: Feature-detect support via `CSS.supports(\"anchor-name: --a\")` (or `\"anchorName\" in CSSStyleDeclaration.prototype`), and load the polyfill only when native support is missing — do NOT load it unconditionally.",
+      "MANDATORY: Feature-detect anchor positioning support before loading the polyfill.",
+      "MANDATORY: Conditionally install the anchor positioning polyfill"
+    ],
+    "path": "guides/ui-atoms/viewport-aware-dropdowns.md"
+  },
+  {
+    "id": "visual-effects",
+    "category": "visual-design",
+    "title": "Visual effects",
+    "description": "Visual effects with CSS such as layered shadows, blend modes, gradients with predictable color interpolation, and patterns like stripes, checkerboards, dots, and pie charts built from gradients alone.",
+    "features": [
+      "box-shadow",
+      "filter",
+      "mix-blend-mode",
+      "background-blend-mode",
+      "isolation",
+      "Gradients",
+      "Gradient interpolation",
+      "Conic gradients",
+      "color-mix()",
+      "Oklab and OkLCh",
+      "@supports",
+      "Custom properties",
+      "aspect-ratio"
+    ],
+    "related": [
+      "color"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "- Layer multiple shadows for realistic soft depth effects. - Use `filter: drop-shadow()` instead of `box-shadow` for non-rectangular shapes or transparent PNGs. - Use `mix-blend-mode` and `background-blend-mode` for lighting overlays (limi…"
+    ],
+    "path": "guides/visual-design/visual-effects.md"
+  },
+  {
+    "id": "visually-stable-font-fallbacks",
+    "category": "visual-design",
+    "title": "Visually Stable Font Fallbacks",
+    "description": "Define font styles such that text remains readable and visually consistent in the event that there's a swap between the preferred font and one of the fallbacks (or vice versa).",
+    "features": [
+      "font-size-adjust"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "When web fonts load, they often replace a fallback font that has different dimensions, even if both are set to the same `font-size`. This causes \"layout shift\" (Cumulative Layout Shift) and can make text illegible if the fallback's lowerca…"
+    ],
+    "path": "guides/visual-design/visually-stable-font-fallbacks.md"
+  },
+  {
+    "id": "visually-stable-mixed-fonts",
+    "category": "visual-design",
+    "title": "Visually Stable Mixed Fonts",
+    "description": "Define font styles such that text remains readable and visually consistent in situations where multiple fonts are used to render a single block of text.",
+    "features": [
+      "font-size-adjust"
+    ],
+    "related": [],
+    "baseline": "newly",
+    "hub": false,
+    "essentials": [
+      "MANDATORY: Apply `font-size-adjust` to elements where font consistency is critical, such as containers using web fonts or blocks with mixed font families.",
+      "MANDATORY: Use the `from-font` keyword on elements to automatically match font size in nested elements to the proportions of the primary font.",
+      "MANDATORY: Use a specific numeric aspect-ratio override value for `font-size-adjust` (e.g., `font-size-adjust: 0.5`) to normalize proportions independently when the font proportions to base on are from different themes.",
+      "MANDATORY: In browsers that do not support `font-size-adjust`, fonts will render at their natural `font-size` value. You must provide a valid fallback strategy for non-supporting browsers using a `@supports` block to mitigate this:"
+    ],
+    "path": "guides/visual-design/visually-stable-mixed-fonts.md"
+  },
+  {
+    "id": "visually-texture-content",
+    "category": "visual-design",
+    "title": "Visually Texture Content",
+    "description": "Apply realistic weathering and texture patterns to elements to give them an organic, aged, or physical material appearance.",
+    "features": [
+      "Masks"
+    ],
+    "related": [],
+    "baseline": "widely",
+    "hub": false,
+    "essentials": [
+      "To apply realistic weathering or texture patterns (like grunge, noise, or paper texture) to an element, use CSS Masking (`mask-image`) with a repeating texture image. This allows you to make the content itself appear textured by making par…"
+    ],
+    "path": "guides/visual-design/visually-texture-content.md"
+  },
+  {
+    "id": "web-components",
+    "category": "html",
+    "title": "Web Components Orientation",
+    "description": "Orientation and cross-cutting principles for authoring and using Web Components, covering Custom Elements, Shadow DOM, templates and slots, Declarative Shadow DOM, styling across the shadow boundary, Form-Associated Custom Elements, and accessibility requirements. Use this guide when building reusable UI components, design systems, or server-rendered custom elements.",
+    "features": [
+      "Autonomous custom elements",
+      "Shadow DOM",
+      "Declarative shadow DOM"
+    ],
+    "related": [
+      "styling-web-components",
+      "custom-elements",
+      "shadow-dom",
+      "prerendering-custom-elements",
+      "form-associated-custom-elements",
+      "accessible-web-components"
+    ],
+    "baseline": "unknown",
+    "hub": true,
+    "essentials": [
+      "MANDATORY: the tag name must be kebab-case with at least one hyphen (e.g. `my-element`). This is what distinguishes custom elements from current and future built-ins.",
+      "MANDATORY: call `super()` first in the constructor, before touching `this`; calling it after any statement that reads or writes `this` throws.",
+      "MANDATORY: use semantic elements (`<button>`, `<nav>`, `<ul>`) inside shadow templates. Most accessibility failures in shadow trees come from non-semantic markup; a slot does not change the role of what it projects.",
+      "MANDATORY: ARIA `id` references (`aria-labelledby`, `aria-describedby`, `aria-controls`) cannot cross a shadow boundary; the referencing element and the `id` it points to must live in the same tree.",
+      "MANDATORY: attach shadow roots with `attachShadow({ mode: 'open' })` (or `shadowrootmode=\"open\"` for Declarative Shadow DOM); `mode: 'closed'` hides `element.shadowRoot` from page scripts, test harnesses, and automated accessibility checke…"
+    ],
+    "path": "guides/html/web-components.md"
+  }
+]

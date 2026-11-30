@@ -19,7 +19,8 @@
     "rules",
     "systems",
     "surfaces",
-    "guides"
+    "guides",
+    "platform"
   ],
   "license": "Apache-2.0"
 }
