@@ -75,7 +75,9 @@ const CASES: Record<string, { guide: string; fail: string[]; pass: string[] }> =
       `<textarea onKeyDown={e => { if (e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); p.send() } }} />`,
       `<input type="search" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); p.send() } }} />`,
       `<textarea onKeyDown={p.handler} />`,
-      `<textarea onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />`
+      `<textarea onKeyDown={e => { if (e.key === 'Enter') e.preventDefault() }} />`,
+      `<textarea onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); p.send() } }} />`,
+      `<textarea onKeyDown={e => { if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); p.send() } }} />`
     ]
   },
   'bootstrap-scrollspy': {
@@ -119,6 +121,43 @@ describe('MWG attribute rules', () => {
   it('does not carry cdn-without-integrity (guide not in the snapshot)', async () => {
     const { rules } = await loadPack(RULES)
     expect(rules.find(r => r.id === 'cdn-without-integrity')).toBeUndefined()
+  })
+
+  describe('component nodes (attribute values only)', () => {
+    const shadcn = (body: string) =>
+      `import { Input } from '@/components/ui/input'\nimport { Switch } from './switch'\n` +
+      `import { Bar } from './bar'\nexport const A = (p: any) => (<form>${body}</form>)`
+    const mui = (body: string) =>
+      `import { TextField, Switch, LinearProgress } from '@mui/material'\nexport const A = (p: any) => (<form>${body}</form>)`
+
+    it('a shadcn-style <Input type="password" /> fires password-autocomplete', async () => {
+      const f = await hits('password-autocomplete', shadcn('<Input type="password" />'))
+      expect(f.map(x => x.line)).toEqual([4])
+    })
+    it('a MUI <TextField type="password" /> does not', async () => {
+      expect(await hits('password-autocomplete', mui('<TextField type="password" />'))).toEqual([])
+    })
+    it('a spread on the component never fires', async () => {
+      expect(await hits('password-autocomplete', shadcn('<Input type="password" {...p.field} />'))).toEqual([])
+    })
+    it('unknown values never fire', async () => {
+      expect(await hits('password-autocomplete', shadcn('<Input type={p.t} />'))).toEqual([])
+      expect(await hits('password-autocomplete', shadcn('<Input type="password" autoComplete={p.ac} />'))).toEqual([])
+    })
+    it('payment, address, switch and progressbar match components on values too', async () => {
+      expect(await hits('payment-autocomplete', shadcn('<Input name="cardNumber" />'))).toHaveLength(1)
+      expect(await hits('payment-autocomplete', mui('<TextField name="cardNumber" />'))).toEqual([])
+      expect(await hits('address-autocomplete', shadcn('<Input name="postcode" />'))).toHaveLength(1)
+      expect(await hits('address-autocomplete', mui('<TextField name="postcode" />'))).toEqual([])
+      expect(await hits('role-switch-checkbox', shadcn('<Switch type="checkbox" role="switch" />'))).toHaveLength(1)
+      expect(await hits('role-switch-checkbox', mui('<Switch type="checkbox" role="switch" />'))).toEqual([])
+      expect(await hits('aria-progressbar', shadcn('<Bar role="progressbar" aria-valuenow="4" />'))).toHaveLength(1)
+      expect(await hits('aria-progressbar', mui('<LinearProgress role="progressbar" aria-valuenow="4" />'))).toEqual([])
+    })
+    it('a component named like the native element is not exempt by name', async () => {
+      const src = `import { Progress } from './progress'\nexport const A = () => <Progress role="progressbar" aria-valuenow="4" />`
+      expect(await hits('aria-progressbar', src)).toHaveLength(1)
+    })
   })
 
   it('works on plain HTML too', async () => {

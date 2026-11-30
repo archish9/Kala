@@ -1,8 +1,8 @@
-import { knownAttr, attrState } from './lib/overlay.mjs'
+import { knownAttr, attrState, isFieldNode } from './lib/overlay.mjs'
 import { NON_CREDENTIAL_SECRET_HINT } from './lib/mwg-tokens.mjs'
 
 export default function passwordAutocomplete(node, { doc }) {
-  if (node.kind !== 'element' || node.name.toLowerCase() !== 'input') return null
+  if (!isFieldNode(node, doc, 'input')) return null
   if (knownAttr(node, 'type') !== 'password') return null
   // A spread or a bound autocomplete may supply it; only missing or "off" is a finding.
   if (node.attrsOpen) return null

@@ -2,9 +2,7 @@
   "id": "payment-autocomplete",
   "kind": "node",
   "severity": "warn",
-  "select": {
-    "name": "input"
-  },
+  "select": {},
   "predicate": "payment-autocomplete",
   "guide": "autofill-payment-form",
   "message": "A payment card field lacks its autocomplete token or uses the wrong input type.",

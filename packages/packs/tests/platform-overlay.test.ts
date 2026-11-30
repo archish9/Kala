@@ -85,4 +85,50 @@ export const A = () => <button onClick={() => close()}>x</button>`
     expect(await run(extractReact(withDialog, 'a.tsx'), 'imperative-dialog-control')).toHaveLength(1)
     expect(await run(extractReact(without, 'b.tsx'), 'imperative-dialog-control')).toEqual([])
   })
+
+  it('manual-scroll-lock catches the conditional form (React useEffect, Svelte $:)', async () => {
+    const tsx = `import { useEffect } from 'react'
+export function Modal({ open }: { open: boolean }) {
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+  }, [open])
+  return null
+}`
+    const svelte = `<script>
+  export let open = false
+  $: document.body.style.overflow = open ? 'hidden' : 'auto'
+</script>
+<div>x</div>`
+    expect((await run(extractReact(tsx, 'a.tsx'), 'manual-scroll-lock')).map(f => f.line)).toEqual([4])
+    expect((await run(extractSvelte(svelte, 'a.svelte'), 'manual-scroll-lock')).map(f => f.line)).toEqual([3])
+  })
+
+  it('manual-scroll-lock fix names the CSS its guide prescribes', async () => {
+    const [f] = await run(extractReact("document.body.style.overflow = 'hidden'", 'a.tsx'), 'manual-scroll-lock')
+    expect(f!.fix).not.toMatch(/stops the page scrolling/)
+    expect(f!.fix).toContain('overscroll-behavior: contain')
+    expect(f!.fix).toContain('dialog::backdrop')
+    expect(f!.fix).toMatch(/Read platform guide `prevent-page-scroll-under-modal-dialog` before changing it\.$/)
+  })
+
+  it('manual-escape-close: an Escape handler that only prevents default does not close', async () => {
+    const src = `export const A = () => (
+  <div role="dialog" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation() } }}>x</div>
+)`
+    const closing = `declare function close(): void
+export const A = () => (
+  <div role="dialog" onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>x</div>
+)`
+    expect(await run(extractReact(src, 'a.tsx'), 'manual-escape-close')).toEqual([])
+    expect(await run(extractReact(closing, 'b.tsx'), 'manual-escape-close')).toHaveLength(1)
+  })
+
+  it('manual-escape-close: an accessible-library listbox is not a hand-made overlay', async () => {
+    const src = (from: string) => `import * as Select from '${from}'
+declare function close(): void
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close() })
+export const A = () => <Select.Content role="listbox">x</Select.Content>`
+    expect(await run(extractReact(src('@radix-ui/react-select'), 'a.tsx'), 'manual-escape-close')).toEqual([])
+    expect(await run(extractReact(src('./select'), 'b.tsx'), 'manual-escape-close')).toHaveLength(1)
+  })
 })

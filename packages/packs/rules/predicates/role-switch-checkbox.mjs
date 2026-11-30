@@ -1,7 +1,7 @@
-import { knownAttr, attrState } from './lib/overlay.mjs'
+import { knownAttr, attrState, isFieldNode } from './lib/overlay.mjs'
 
 export default function roleSwitchCheckbox(node, { doc }) {
-  if (node.kind !== 'element' || node.name.toLowerCase() !== 'input') return null
+  if (!isFieldNode(node, doc, 'input')) return null
   if (knownAttr(node, 'type') !== 'checkbox' || knownAttr(node, 'role') !== 'switch') return null
   // A spread or a bound `switch` may already supply the native attribute.
   if (node.attrsOpen || attrState(node, 'switch') !== 'absent') return null

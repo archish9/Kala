@@ -1,15 +1,18 @@
-import { knownAttr, attrState, hasRole } from './lib/overlay.mjs'
+import { isAccessibleImport } from './lib/accessible-libraries.mjs'
+import { knownAttr, attrState, hasRole, nodesById } from './lib/overlay.mjs'
 import { CIRCULAR_OR_SPINNER_CLASS } from './lib/mwg-tokens.mjs'
 
 export default function ariaProgressbar(node, { doc }) {
-  if (node.kind !== 'element' || !hasRole(node, 'progressbar')) return null
-  if (/^(progress|svg|circle)$/i.test(node.name)) return null
+  if (!hasRole(node, 'progressbar')) return null
+  // Components match on attribute values alone; the name exemption is for elements.
+  if (node.kind === 'component' ? isAccessibleImport(doc, node.name) : node.kind !== 'element') return null
+  if (node.kind === 'element' && /^(progress|svg|circle)$/i.test(node.name)) return null
   // No aria-valuenow means indeterminate: a spinner, not a determinate bar.
   if (attrState(node, 'aria-valuenow') === 'absent') return null
   const cls = `${knownAttr(node, 'class') ?? ''} ${knownAttr(node, 'classname') ?? ''} ${knownAttr(node, 'id') ?? ''}`
   if (CIRCULAR_OR_SPINNER_CLASS.test(cls)) return null
   // A ring drawn with svg/circle children is not a linear bar.
-  const byId = new Map(doc.nodes.map(n => [n.id, n]))
+  const byId = nodesById(doc)
   const hasSvg = id => (byId.get(id)?.children ?? []).some(c => {
     const k = byId.get(c)
     return !!k && (/^(svg|circle)$/i.test(k.name) || hasSvg(c))

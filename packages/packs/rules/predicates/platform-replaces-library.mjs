@@ -4,19 +4,21 @@ import { isAccessibleImport } from './lib/accessible-libraries.mjs'
 /** Exact package name, or a subpath of it (react-modal/lib/x). Scoped names match exactly. */
 const isPackage = (from, pkg) => from === pkg || from.startsWith(pkg + '/')
 
-/** One finding per import of a library the platform now replaces, on the import line. */
+/**
+ * One finding per library the platform now replaces, on the first line that
+ * imports it: `import AOS from 'aos'` plus `import 'aos/dist/aos.css'` is one
+ * library, so one finding.
+ */
 export default function platformReplacesLibrary(doc) {
   const out = []
   const seen = new Set()
-  for (const imp of doc.imports ?? []) {
+  const imports = [...(doc.imports ?? [])].sort((a, b) => a.line - b.line)
+  for (const imp of imports) {
     const row = LIBRARIES.find(r => r.packages.some(p => isPackage(imp.from, p)))
-    if (!row) continue
-    // One finding per import line and package, however many specifiers it binds.
-    const key = `${imp.line}:${imp.from}`
-    if (seen.has(key)) continue
-    seen.add(key)
+    if (!row || seen.has(row)) continue
     // Defensive: a replaced library is never also an allowlisted accessible one.
     if (isAccessibleImport({ imports: [imp] }, imp.name)) continue
+    seen.add(row)
     out.push({
       rule: 'platform-replaces-library',
       sev: 'warn',

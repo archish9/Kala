@@ -1,4 +1,4 @@
-import { knownAttr, attrState } from './lib/overlay.mjs'
+import { knownAttr, attrState, isFieldNode } from './lib/overlay.mjs'
 import {
   PAYMENT_AUTOCOMPLETE_TOKENS, CARD_NUMBER_HINT, CARD_EXPIRY_HINT, CARD_CSC_HINT, CARDHOLDER_HINT,
   NON_CARD_HINT, SEARCH_FILTER_HINT, NON_PAYMENT_INPUT_TYPES
@@ -7,7 +7,7 @@ import {
 const GUIDE_TAIL = ' Read platform guide `autofill-payment-form` before changing it.'
 
 export default function paymentAutocomplete(node, { doc }) {
-  if (node.kind !== 'element' || node.name.toLowerCase() !== 'input' || node.attrsOpen) return null
+  if (!isFieldNode(node, doc, 'input') || node.attrsOpen) return null
   if (attrState(node, 'type') === 'unknown' || attrState(node, 'autocomplete') === 'unknown') return null
   const type = knownAttr(node, 'type') ?? 'text'
   if (NON_PAYMENT_INPUT_TYPES.has(type)) return null

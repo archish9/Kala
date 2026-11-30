@@ -1,17 +1,23 @@
 import { isAccessibleImport } from './lib/accessible-libraries.mjs'
-import { isHandMadeDialog, hasRole, isScrollLock, isEscape } from './lib/overlay.mjs'
+import { isHandMadeDialog, hasRole, isScrollLock, isEscape, effectCalls } from './lib/overlay.mjs'
 
 /**
  * Esc must lead to an action: Vue key modifiers can populate `keys` on
- * handlers that were never resolved, so keys alone proves nothing.
+ * handlers that were never resolved, so keys alone proves nothing, and
+ * preventDefault/stopPropagation alone close nothing.
  */
 const closesOnEscape = h =>
   (h.event === 'keydown' || h.event === 'keyup') &&
-  h.keys.some(isEscape) && (h.calls.length > 0 || h.writes.length > 0)
+  h.keys.some(isEscape) && (effectCalls(h).length > 0 || h.writes.length > 0)
+
+/** A menu, listbox or tooltip role, unless an accessible library's component carries it. */
+const handMadeRoleOverlay = (n, doc) =>
+  hasRole(n, 'menu', 'listbox', 'tooltip') &&
+  !(n.kind === 'component' && isAccessibleImport(doc, n.name))
 
 export default function manualEscapeClose(doc) {
   const overlay =
-    doc.nodes.some(n => isHandMadeDialog(n, doc) || hasRole(n, 'menu', 'listbox', 'tooltip')) ||
+    doc.nodes.some(n => isHandMadeDialog(n, doc) || handMadeRoleOverlay(n, doc)) ||
     (doc.script?.styleWrites ?? []).some(isScrollLock)
   if (!overlay) return []
 

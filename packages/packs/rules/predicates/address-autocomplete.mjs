@@ -1,4 +1,4 @@
-import { knownAttr, attrState } from './lib/overlay.mjs'
+import { knownAttr, attrState, isFieldNode, nodesById } from './lib/overlay.mjs'
 import {
   ADDRESS_FIELD_HINT, POSTCODE_HINT, NON_POSTAL_QUALIFIER, NON_ADDRESS_INPUT_TYPES
 } from './lib/mwg-tokens.mjs'
@@ -11,7 +11,7 @@ const isAddressIdentifier = s => {
 
 const inForm = (node, doc) => {
   if (attrState(node, 'form') !== 'absent') return true
-  const byId = new Map(doc.nodes.map(n => [n.id, n]))
+  const byId = nodesById(doc)
   for (let p = node.parent && byId.get(node.parent); p; p = p.parent ? byId.get(p.parent) : undefined) {
     if (p.name.toLowerCase() === 'form') return true
   }
@@ -19,7 +19,7 @@ const inForm = (node, doc) => {
 }
 
 export default function addressAutocomplete(node, { doc }) {
-  if (node.kind !== 'element' || !/^(input|textarea)$/i.test(node.name) || node.attrsOpen) return null
+  if (!isFieldNode(node, doc, 'input', 'textarea') || node.attrsOpen) return null
   if (attrState(node, 'type') === 'unknown' || attrState(node, 'autocomplete') === 'unknown') return null
   if (NON_ADDRESS_INPUT_TYPES.has(knownAttr(node, 'type') ?? 'text')) return null
   for (const a of ['disabled', 'readonly', 'hidden']) if (attrState(node, a) !== 'absent') return null
@@ -31,7 +31,7 @@ export default function addressAutocomplete(node, { doc }) {
   if (ac && ac !== 'off') return null
   if (!inForm(node, doc)) return null
   const postal = /zip|postal|postcode/i.test(field)
-  const token = postal ? 'postal-code' : node.name.toLowerCase() === 'textarea' ? 'street-address' : 'address-line1'
+  const token = postal ? 'postal-code' : node.kind === 'element' && node.name.toLowerCase() === 'textarea' ? 'street-address' : 'address-line1'
   return {
     rule: 'address-autocomplete',
     sev: 'warn',
