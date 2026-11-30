@@ -17,8 +17,14 @@ These run on your files. Say: *"Check src/Settings.tsx against our design system
 | Rule | Severity | Scope | What it catches |
 |---|---|---|---|
 | `color-off-palette` | error | node | Color {value} is not in the project palette. |
+| `dialog-backdrop-click` | warn | node | A dialog closes itself from a hand-written backdrop click check. |
 | `flat-type-hierarchy` | warn | aggregate | Only {distinct} distinct text sizes on this surface. Hierarchy is flat. |
+| `hand-made-dialog` | warn | node | An element declares itself a modal dialog by hand instead of using the native dialog element. |
+| `hand-made-tooltip` | warn | node | A tooltip is built by hand without the popover attribute. |
+| `imperative-dialog-control` | warn | node | A button controls a dialog or popover imperatively. |
 | `list-without-empty` | warn | document | A list is rendered with no empty case. |
+| `manual-escape-close` | warn | document | Escape-to-close is wired by hand on an overlay. |
+| `manual-scroll-lock` | warn | document | The page scroll is locked by hand on body or html. |
 | `missing-empty-state` | error | document | This surface fetches a list and renders it, but has no empty state. |
 | `missing-error-state` | error | document | A data source has no error branch. |
 | `missing-loading-state` | warn | document | A data source has no loading branch. |

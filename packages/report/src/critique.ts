@@ -42,7 +42,14 @@ export const SECTION_FOR: Record<string, string> = {
   'missing-error-state': 'Real-world states',
   'missing-loading-state': 'Real-world states',
   'missing-empty-state': 'Real-world states',
-  'list-without-empty': 'Real-world states'
+  'list-without-empty': 'Real-world states',
+  'platform-replaces-library': 'Modern platform',
+  'hand-made-dialog': 'Modern platform',
+  'manual-scroll-lock': 'Modern platform',
+  'manual-escape-close': 'Modern platform',
+  'dialog-backdrop-click': 'Modern platform',
+  'imperative-dialog-control': 'Modern platform',
+  'hand-made-tooltip': 'Modern platform'
 }
 
 const OTHER = 'Other'

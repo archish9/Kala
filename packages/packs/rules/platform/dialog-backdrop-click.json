@@ -1,0 +1,10 @@
+{
+  "id": "dialog-backdrop-click",
+  "kind": "node",
+  "severity": "warn",
+  "select": { "name": "dialog" },
+  "predicate": "dialog-backdrop-click",
+  "guide": "dialog",
+  "message": "A dialog closes itself from a hand-written backdrop click check.",
+  "fixtures": { "pass": "../fixtures/dialog-backdrop-click-pass.tsx", "fail": "../fixtures/dialog-backdrop-click-fail.tsx" }
+}

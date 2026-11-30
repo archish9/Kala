@@ -1,0 +1,10 @@
+{
+  "id": "manual-scroll-lock",
+  "kind": "document",
+  "severity": "warn",
+  "select": {},
+  "predicate": "manual-scroll-lock",
+  "guide": "prevent-page-scroll-under-modal-dialog",
+  "message": "The page scroll is locked by hand on body or html.",
+  "fixtures": { "pass": "../fixtures/manual-scroll-lock-pass.tsx", "fail": "../fixtures/manual-scroll-lock-fail.tsx" }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "imperative-dialog-control",
+  "kind": "node",
+  "severity": "warn",
+  "select": { "name": "button" },
+  "predicate": "imperative-dialog-control",
+  "guide": "declarative-dialog-popover-control",
+  "message": "A button controls a dialog or popover imperatively.",
+  "fixtures": { "pass": "../fixtures/imperative-dialog-control-pass.tsx", "fail": "../fixtures/imperative-dialog-control-fail.tsx" }
+}

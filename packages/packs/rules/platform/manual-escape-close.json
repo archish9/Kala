@@ -1,0 +1,10 @@
+{
+  "id": "manual-escape-close",
+  "kind": "document",
+  "severity": "warn",
+  "select": {},
+  "predicate": "manual-escape-close",
+  "guide": "dialog",
+  "message": "Escape-to-close is wired by hand on an overlay.",
+  "fixtures": { "pass": "../fixtures/manual-escape-close-pass.tsx", "fail": "../fixtures/manual-escape-close-fail.tsx" }
+}
