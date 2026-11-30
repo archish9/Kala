@@ -200,22 +200,23 @@ are judgement no rule can verify.
 
 An unknown surface degrades with `SURFACE_UNKNOWN` and lists the known ones. It then also
 searches the platform guides for the name you gave, so `surface_brief` for `"modal"` still
-returns the `platform` field below.
+returns the `platform` field below. A known surface returns the guides mapped to it.
 
-**`platform`** is `null` when the platform guidance is not installed. Otherwise:
+**`platform`** is `null` when the platform guidance is not installed, or when no guide matched. Otherwise:
 
 ```json
 "platform": {
   "guides": [
-    { "id": "dialog", "description": "Use the native dialog element…", "baseline": "widely available" }
+    { "id": "dialog", "description": "Build a modal or non-modal dialog component that is accessible…", "baseline": "limited" }
   ],
-  "essentials": [{ "guide": "dialog", "lines": ["Open with showModal() …"] }],
-  "source": { "name": "Modern Web Guidance", "version": "1.0.2" }
+  "essentials": [{ "guide": "dialog", "lines": ["MANDATORY: no role=\"dialog\" or aria-modal; the native modal already provides them"] }],
+  "source": "Modern Web Guidance (Apache-2.0), snapshot 1.0.2. Mechanism only — every colour, size, space, radius, font, duration and easing comes from this project's tokens."
 }
 ```
 
-`guides` are the guides mapped to this surface, `essentials` are the key lines pulled from
-each, and `source` says where they came from. Read a whole guide with
+`guides` are the guides mapped to this surface (at most six), `essentials` are the key lines
+pulled from each, and `source` is a string naming where they came from. `baseline` is one of
+`widely`, `newly`, `limited`, or `unknown`: how widely browsers support the feature. Read a whole guide with
 [`platform_guide`](#platform_guide).
 
 The six surfaces and their aliases: [Surfaces and actions](07-surfaces-and-actions.md).
@@ -263,7 +264,8 @@ get different answers. Prior tools returned identical prose to everyone; this on
 because it reads the lock.
 
 The response also carries the same `platform` field as `surface_brief`, holding the guides
-mapped to this action. It is `null` when the platform guidance is not installed.
+mapped to this action. It is `null` when the platform guidance is not installed or nothing is
+mapped to the action.
 
 ---
 
@@ -277,30 +279,34 @@ and how. The guides come from Google's Modern Web Guidance, vendored into the pa
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | one of | Free text, such as `"modal dialog"` or `"table sorting"` |
-| `id` | string | one of | Exact guide id, such as `"dialog"`; returns the full text |
+| `id` | string | one of | Guide id, such as `"dialog"`, or a comma-separated list such as `"dialog, popover"`; returns the full text of each. Case and surrounding whitespace are ignored |
 
-`id` wins if both are given. With neither, the call degrades with `PLATFORM_ARGS_MISSING`.
+Give either or both. With `query`, `results` is filled by a ranked search. With `id`, `guides`
+is filled with full texts. With both, you get both. With neither, the call degrades with
+`PLATFORM_ARGS_MISSING`.
 
 **Response**
 
 ```json
 {
-  "results": [{ "id": "dialog", "description": "…", "baseline": "widely available" }],
-  "guides": [{ "id": "dialog", "text": "# Dialog\n…", "related": ["popover"] }],
-  "source": { "name": "Modern Web Guidance", "version": "1.0.2" },
+  "results": [{ "id": "dialog", "description": "Build a modal or non-modal dialog component…", "baseline": "limited" }],
+  "guides": [{ "id": "dialog", "text": "# Dialog\n…", "related": ["animate-to-from-top-layer"] }],
+  "source": "Modern Web Guidance (Apache-2.0), snapshot 1.0.2. Mechanism only — every colour, size, space, radius, font, duration and easing comes from this project's tokens.",
   "degraded": []
 }
 ```
 
-`results` ranks the matches for a `query`. `guides` holds the full text of the guides you
-asked for, and `related` names other guide ids to read next.
+`results` holds up to five ranked matches for a `query`. `guides` holds the full text of the
+guides you asked for by `id`, and `related` names other guide ids to read next. `baseline`
+is one of `widely`, `newly`, `limited`, or `unknown`. `source` is empty when the platform
+guidance is not installed.
 
 | Code | Meaning |
 |---|---|
-| `PLATFORM_MISSING` | The platform guidance is not installed |
+| `PLATFORM_MISSING` | The platform guidance is missing or unreadable; nothing is returned |
 | `PLATFORM_ARGS_MISSING` | Neither `query` nor `id` was given |
-| `PLATFORM_GUIDE_UNKNOWN` | No guide has that `id` |
-| `PLATFORM_MAP_INVALID` | `map.json` points at a guide that does not exist |
+| `PLATFORM_GUIDE_UNKNOWN` | No guide has that `id`; the message suggests close matches. Other ids in a list still return |
+| `PLATFORM_MAP_INVALID` | `map.json` is missing, malformed, or lacks its `surfaces` and `actions` tables of id arrays. Search and `id` lookups still work, but surfaces and actions get no platform guidance |
 
 The guides are written in plain HTML, CSS, and JavaScript. Adapt them to your framework.
 Your design system still decides how things look; see
