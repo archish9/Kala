@@ -129,9 +129,12 @@ const analyze = (code: string, opts: { lineOffset: number }): ScriptContext => {
   const imports: ImportRec[] = []
   const styleWrites: StyleWrite[] = []
   const table: FnTable = new Map()
+  const declared = new Map<string, number>()
   const pendingListeners: Array<{ target: Listener['target']; event: string; fn: AnyNode; line: number }> = []
 
+  /** Counts every declaration of `name`; registers it when the value is a function. */
   const define = (name: string, fn: AnyNode): void => {
+    declared.set(name, (declared.get(name) ?? 0) + 1)
     fn = unwrap(fn)
     if (isCall(fn) && unwrap(fn.callee)?.type === 'Identifier'
       && WRAPPING_HOOKS.has(unwrap(fn.callee).name)) fn = unwrap(fn.arguments[0])
@@ -163,7 +166,7 @@ const analyze = (code: string, opts: { lineOffset: number }): ScriptContext => {
     },
     VariableDeclarator(path: NodePath<any>) {
       const n = path.node
-      if (n.id.type === 'Identifier' && n.init) define(n.id.name, n.init)
+      if (n.id.type === 'Identifier') define(n.id.name, n.init)
     },
     ObjectProperty(path: NodePath<any>) {
       // Vue Options API: `methods: { onKey(e) { … }, close: () => … }`
@@ -173,7 +176,8 @@ const analyze = (code: string, opts: { lineOffset: number }): ScriptContext => {
       for (const m of n.value.properties) {
         if (m.computed || m.key?.type !== 'Identifier') continue
         if (m.type === 'ObjectMethod') define(m.key.name, m)
-        else if (m.type === 'ObjectProperty') define(m.key.name, m.value)
+        // `methods: { onKey }` points at a declaration counted elsewhere.
+        else if (m.type === 'ObjectProperty' && isFunction(unwrap(m.value))) define(m.key.name, m.value)
       }
     },
     AssignmentExpression(path: NodePath<any>) {
@@ -231,6 +235,12 @@ const analyze = (code: string, opts: { lineOffset: number }): ScriptContext => {
       }
     }
   })
+
+  // A name declared twice (two components each with `const onKey`) is
+  // ambiguous: never followed, whichever declaration is the function.
+  for (const name of table.keys()) {
+    if ((declared.get(name) ?? 0) > 1) table.set(name, null)
+  }
 
   // Listeners resolve after the walk: a handler may be declared below its use.
   const listeners: Listener[] = pendingListeners.map(l => ({

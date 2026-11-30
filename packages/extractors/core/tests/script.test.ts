@@ -155,6 +155,46 @@ describe('analyzeScript — handlerFromExpression', () => {
     expect(ctx.handlerFromExpression('open = false', 'click').writes).toEqual(['open'])
   })
 
+  it('tracks a key held in a local variable', () => {
+    const ctx = analyzeScript('', at0)
+    expect(ctx.handlerFromExpression(
+      "e => { const { key } = e; if (key === 'Escape') close() }", 'keydown'
+    )).toMatchObject({ keys: ['Escape'], reads: ['key'], calls: ['close'] })
+    expect(ctx.handlerFromExpression(
+      "e => { const k = e.key; if (k === 'Escape') close() }", 'keydown'
+    )).toMatchObject({ keys: ['Escape'], reads: ['key'] })
+    expect(ctx.handlerFromExpression(
+      "e => { const { code: c } = e.nativeEvent; if (c === 'Escape') close() }", 'keydown'
+    ).keys).toEqual(['Escape'])
+  })
+
+  it('treats a name declared more than once as ambiguous, never guessing', () => {
+    const ctx = analyzeScript([
+      "function A(){ const onKey = e => { if (e.key === 'Enter') submit() } }",
+      "function B(){ const onKey = e => { if (e.key === 'Escape') close() } }",
+      'function C(){ function relay(e){ onKey(e) } }'
+    ].join('\n'), at0)
+    expect(ctx.handlerFromExpression('onKey', 'keydown').resolved).toBe(false)
+    // delegating the event to an ambiguous function leaves the handler unresolved
+    expect(ctx.handlerFromExpression('e => onKey(e)', 'keydown').resolved).toBe(false)
+    expect(ctx.handlerFromExpression('relay', 'keydown').resolved).toBe(false)
+    // a call that does not receive the event is just a call
+    expect(ctx.handlerFromExpression('() => onKey()', 'keydown'))
+      .toMatchObject({ calls: ['onKey'], resolved: true })
+
+    const shadowed = analyzeScript(
+      "function onKey(e){ if (e.key === 'Escape') close() }\nfunction B(props){ const onKey = props.onKey }",
+      at0
+    )
+    expect(shadowed.handlerFromExpression('onKey', 'keydown').resolved).toBe(false)
+
+    const vue = analyzeScript(
+      "function onKey(e){ if (e.key === 'Escape') close() }\nexport default { methods: { onKey } }",
+      at0
+    )
+    expect(vue.handlerFromExpression('onKey', 'keydown').keys).toEqual(['Escape'])
+  })
+
   it('leaves dynamic and unparseable references unresolved', () => {
     const ctx = analyzeScript('function close(){}', at0)
     expect(ctx.handlerFromExpression('props.onClose', 'click').resolved).toBe(false)

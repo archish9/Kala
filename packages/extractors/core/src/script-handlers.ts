@@ -14,8 +14,13 @@ export const traverse = ((_traverse as unknown as { default?: TraverseFn }).defa
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type AnyNode = any
 
-/** Same-file functions a handler reference can resolve to, by name. */
-export type FnTable = Map<string, AnyNode>
+/**
+ * Same-file functions a handler reference can resolve to, by name. `null` marks
+ * a name declared more than once in the file (two components each with an
+ * `onKey`): which one a reference means is unknowable here, so it is never
+ * followed — wrong-but-confident facts are worse than unresolved ones.
+ */
+export type FnTable = Map<string, AnyNode | null>
 
 /** The handler expression is level 0; each hop into a named function is one level. */
 const MAX_DEPTH = 2
@@ -120,8 +125,8 @@ const calleeName = (callee: AnyNode): string | null => {
   return isMember(callee) ? propName(callee) : null
 }
 
-/** A same-file function a call targets: `fn(…)` or `this.fn(…)`. */
-const calleeFn = (callee: AnyNode, table: FnTable): AnyNode | undefined => {
+/** A same-file function a call targets: `fn(…)` or `this.fn(…)`; null when ambiguous. */
+const calleeFn = (callee: AnyNode, table: FnTable): AnyNode | null | undefined => {
   callee = unwrap(callee)
   if (callee?.type === 'Identifier') return table.get(callee.name)
   if (isMember(callee) && unwrap(callee.object)?.type === 'ThisExpression') {
@@ -133,9 +138,14 @@ const calleeFn = (callee: AnyNode, table: FnTable): AnyNode | undefined => {
 
 type Follow = { fn: AnyNode; bindings: Array<{ index: number; kind: 'event' | 'key' }> }
 
+/** Per-handler walk state: functions already analysed, and whether a needed hop was ambiguous. */
+type Run = { visited: Set<AnyNode>; ambiguous: boolean }
+const newRun = (): Run => ({ visited: new Set(), ambiguous: false })
+
 const analyseFn = (
-  fn: AnyNode, ctx: Ctx, depth: number, visited: Set<AnyNode>, table: FnTable, acc: Acc
+  fn: AnyNode, ctx: Ctx, depth: number, run: Run, table: FnTable, acc: Acc
 ): void => {
+  const { visited } = run
   visited.add(fn)
   const follows: Follow[] = []
 
@@ -153,6 +163,16 @@ const analyseFn = (
         case 'SwitchStatement': {
           if (!isKeyAccess(n.discriminant, ctx)) return
           for (const c of n.cases) if (c.test) push(acc.keys, normaliseKey(literal(c.test)))
+          return
+        }
+        case 'VariableDeclarator': {
+          // const k = e.key  /  const { key } = e  — the key lives on in a local.
+          const init = unwrap(n.init)
+          if (n.id.type === 'Identifier' && isKeyAccess(init, ctx)) ctx.keyVars.add(n.id.name)
+          else if (n.id.type === 'ObjectPattern' && (isParam(init, ctx) || (isMember(init)
+            && propName(init) === 'nativeEvent' && isParam(unwrap(init.object), ctx)))) {
+            bindParam(n.id, 'event', ctx, acc)
+          }
           return
         }
         case 'AssignmentExpression':
@@ -188,13 +208,16 @@ const analyseFn = (
           }
           if (depth >= MAX_DEPTH) return
           const target = calleeFn(n.callee, table)
-          if (!target || visited.has(target)) return
+          if (target === undefined || visited.has(target)) return
           const bindings: Follow['bindings'] = []
           n.arguments.forEach((arg: AnyNode, index: number) => {
             if (isParam(unwrap(arg), ctx)) bindings.push({ index, kind: 'event' })
             else if (isKeyAccess(arg, ctx)) bindings.push({ index, kind: 'key' })
           })
-          if (bindings.length > 0) follows.push({ fn: target, bindings })
+          if (bindings.length === 0) return
+          // The event goes to a function we cannot pin down: the facts would be partial.
+          if (target === null) run.ambiguous = true
+          else follows.push({ fn: target, bindings })
           return
         }
       }
@@ -207,7 +230,7 @@ const analyseFn = (
     if (visited.has(target)) continue
     const inner: Ctx = { params: new Set(), keyVars: new Set() }
     for (const { index, kind } of bindings) bindParam(target.params[index], kind, inner, acc)
-    analyseFn(target, inner, depth + 1, visited, table, acc)
+    analyseFn(target, inner, depth + 1, run, table, acc)
   }
 }
 
@@ -217,7 +240,8 @@ export const unresolvedHandler = (event: string): HandlerFact => ({
   event, keys: [], calls: [], reads: [], writes: [], resolved: false
 })
 
-const resolvedHandler = (event: string, acc: Acc): HandlerFact => ({ event, ...acc, resolved: true })
+const finish = (event: string, acc: Acc, run: Run): HandlerFact =>
+  run.ambiguous ? unresolvedHandler(event) : { event, ...acc, resolved: true }
 
 /** Analyses a function as a handler whose first parameter is the event. */
 export const handlerFromFunction = (
@@ -226,19 +250,11 @@ export const handlerFromFunction = (
   const acc = emptyAcc()
   const ctx: Ctx = { params: new Set(), keyVars: new Set() }
   bindParam(fn.params[0], 'event', ctx, acc)
-  analyseFn(fn, ctx, depth, new Set(), table, acc)
-  return resolvedHandler(event, acc)
+  const run = newRun()
+  analyseFn(fn, ctx, depth, run, table, acc)
+  return finish(event, acc, run)
 }
 
-/**
- * Handler facts for an expression node:
- * - an inline function → its body (level 0);
- * - a reference (`onKey`, `this.onKey`) → the same-file function (level 1),
- *   otherwise unresolved — an imported or dynamic reference cannot be followed
- *   (so is a reference picked at runtime, `open ? close : undefined`);
- * - any other expression (`open = false`, `onKey($event)`) → an inline handler
- *   statement whose implicit event is `$event` (Vue) or `event` (HTML).
- */
 /** A value that names a handler rather than running code: `onKey`, `props.onClose`, `null`. */
 const isRefLike = (n: AnyNode): boolean => {
   n = unwrap(n)
@@ -250,6 +266,15 @@ const isDynamicRef = (n: AnyNode): boolean =>
   (n.type === 'ConditionalExpression' && isRefLike(n.consequent) && isRefLike(n.alternate))
   || (n.type === 'LogicalExpression' && isRefLike(n.right))
 
+/**
+ * Handler facts for an expression node:
+ * - an inline function → its body (level 0);
+ * - a reference (`onKey`, `this.onKey`) → the same-file function (level 1),
+ *   otherwise unresolved — an imported, ambiguous or dynamic reference cannot be
+ *   followed (so is a reference picked at runtime, `open ? close : undefined`);
+ * - any other expression (`open = false`, `onKey($event)`) → an inline handler
+ *   statement whose implicit event is `$event` (Vue) or `event` (HTML).
+ */
 export const handlerFromNode = (node: AnyNode, event: string, table: FnTable): HandlerFact => {
   const n = unwrap(node)
   if (!n || isDynamicRef(n)) return unresolvedHandler(event)
@@ -262,6 +287,7 @@ export const handlerFromNode = (node: AnyNode, event: string, table: FnTable): H
   const ctx: Ctx = { params: new Set(['$event', 'event']), keyVars: new Set() }
   // A synthetic wrapper so the traversal visits the expression itself.
   const wrapper = { type: 'ArrowFunctionExpression', params: [], body: n }
-  analyseFn(wrapper, ctx, 0, new Set(), table, acc)
-  return resolvedHandler(event, acc)
+  const run = newRun()
+  analyseFn(wrapper, ctx, 0, run, table, acc)
+  return finish(event, acc, run)
 }
