@@ -32,11 +32,22 @@ Ground every response in kala's tools, not general knowledge:
 - **`guide`** — call for a specific design action (bolder, quieter, distill, harden,
   animate, typeset, layout, colorize, delight, clarify, adapt, optimize, onboard) grounded
   in this project's actual scales rather than generic advice.
+- **`platform_guide`** — call before building an interactive component (modal, menu,
+  tooltip, popover, select, tabs, accordion, carousel, toast, drawer, table, form field,
+  toggle, slider). If `surface_brief` already returned `platform` guides for it, read
+  those ids; otherwise query with 2–5 words naming the component. Then read the ids you
+  will build from in full (`id`, up to 3 per call).
 - **`verify`** — call after writing or editing UI code, before calling the work done.
 - **`explain`** — expand a finding or rule id from the last `verify` run when the user
   asks why something was flagged.
 - **`inspect`** / **`critique`** — use when a dev server is running and pixel-level or
   whole-surface review is useful.
+
+`surface_brief` and `guide` also carry a `platform` block of Modern Web Guidance (MWG)
+for the native elements and APIs to build with. Follow it the same way as
+`requirements`. MWG decides mechanism; kala decides values; kala's bans win. Literal
+colours, sizes and durations in guide code samples are illustrative; use this project's
+tokens.
 
 Use `Read`/`Edit`/`Write`/`Grep`/`Glob`/`Bash` to actually apply what kala recommends —
 the restriction is on *which design authority* you defer to, not on writing code.

@@ -64,6 +64,14 @@ describe('the /kala subagent allowlist', () => {
     )
   })
 
+  // The subagent has no Skill tool, so its body is all it learns about when to call what.
+  it('teaches every registered tool and the platform precedence rule in its body', async () => {
+    const body = await withoutAllowlist(MANUAL_AGENT)
+    for (const tool of await registeredTools()) expect(body).toContain(`**\`${tool}\`**`)
+    expect(body).toContain('Modern Web Guidance (MWG)')
+    expect(body).toContain("MWG decides mechanism; kala decides values; kala's bans win.")
+  })
+
   it('excludes every other MCP server', async () => {
     for (const path of [PLUGIN_AGENT, MANUAL_AGENT]) {
       const foreign = (await agentAllowlist(path)).filter(
