@@ -29,7 +29,16 @@ const allUnknown = (reason: UnknownReason): StyleFacts => {
   return s
 }
 
-const ATTR_RENAME: Record<string, string> = { className: 'class', htmlFor: 'for' }
+const ATTR_RENAME: Record<string, string> = {
+  className: 'class', htmlFor: 'for',
+  autoComplete: 'autocomplete', tabIndex: 'tabindex', readOnly: 'readonly',
+  maxLength: 'maxlength', minLength: 'minlength', autoFocus: 'autofocus',
+  contentEditable: 'contenteditable', crossOrigin: 'crossorigin',
+  spellCheck: 'spellcheck', inputMode: 'inputmode', enterKeyHint: 'enterkeyhint',
+  encType: 'enctype', noValidate: 'novalidate', formAction: 'formaction',
+  srcSet: 'srcset', referrerPolicy: 'referrerpolicy',
+  popoverTarget: 'popovertarget', popoverTargetAction: 'popovertargetaction'
+}
 
 const collectAttrs = (
   attributes: any[], source: string, handlerFrom: (src: string, event: string) => HandlerFact
@@ -51,7 +60,7 @@ const collectAttrs = (
       }
       continue
     }
-    const name = ATTR_RENAME[raw] ?? raw
+    const name = Object.hasOwn(ATTR_RENAME, raw) ? ATTR_RENAME[raw]! : raw
     const origin = { kind: 'attribute' as const, raw: source.slice(a.start, a.end) }
     let fact: Fact<AttrValue>
     if (v === null || v === undefined) fact = known(true, origin)
@@ -59,7 +68,11 @@ const collectAttrs = (
     else if (v.type === 'JSXExpressionContainer') {
       const e = v.expression
       if (e.type === 'StringLiteral') fact = known(e.value, origin)
-      else if (e.type === 'BooleanLiteral') fact = known(String(e.value), origin)
+      else if (e.type === 'BooleanLiteral') {
+        if (/^(aria|data)-/.test(name)) fact = known(String(e.value), origin)
+        else if (e.value) fact = known(true, origin)
+        else continue // React omits a false boolean attribute from the DOM
+      }
       else if (e.type === 'TemplateLiteral' && e.expressions.length === 0) {
         fact = known(e.quasis.map((q: any) => q.value.cooked ?? '').join(''), origin)
       } else fact = unknown('dynamic-expression')

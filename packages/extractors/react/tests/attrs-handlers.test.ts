@@ -13,10 +13,22 @@ describe('react attrs', () => {
     expect(val(n.attrs['aria-modal'])).toBe('true')
   })
   it('stringifies boolean expressions and keeps case', () => {
-    const n = ex('const A = () => <div role="Dialog" aria-modal={true} data-x={false} />').nodes[0]!
+    const n = ex('const A = () => <div role="Dialog" aria-modal={true} data-x={false} open={true} disabled={false} />').nodes[0]!
     expect(val(n.attrs['aria-modal'])).toBe('true')
     expect(val(n.attrs['data-x'])).toBe('false')
     expect(val(n.attrs.role)).toBe('Dialog')
+    expect(val(n.attrs.open)).toBe(true)
+    expect(n.attrs.disabled).toBeUndefined()
+  })
+  it('maps React DOM props to HTML names on elements and components', () => {
+    const a = ex('const A = () => <input autoComplete="current-password" tabIndex="1" readOnly maxLength="3" />').nodes[0]!
+    expect(val(a.attrs.autocomplete)).toBe('current-password')
+    expect(val(a.attrs.tabindex)).toBe('1')
+    expect(val(a.attrs.readonly)).toBe(true)
+    expect(val(a.attrs.maxlength)).toBe('3')
+    const c = ex('const A = () => <Input autoComplete="off" isOpen="x" />').nodes[0]!
+    expect(val(c.attrs.autocomplete)).toBe('off')
+    expect(val(c.attrs.isOpen)).toBe('x')
   })
   it('spread opens attrs; bound value is unknown', () => {
     const a = ex('const A = (p) => <input type="password" {...p} />').nodes[0]!
