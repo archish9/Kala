@@ -176,6 +176,8 @@ type IRDoc = {
   imports: ImportRec[]
   dataSources: DataSource[] // fetch / useQuery / load
   branches?: Branch[]       // conditionals and loops, with inferred meaning
+  script: { styleWrites: StyleWrite[]; listeners: Listener[] }
+  degraded?: string[]       // script analysis gave up for part of the file
 }
 
 type IRNode = {
@@ -187,9 +189,18 @@ type IRNode = {
   style: StyleFacts
   text: string | null
   branch: string | null     // which conditional path renders this
+  attrs: Record<string, Fact<string>>   // HTML-spelled: class, role, autocomplete, ...
+  attrsOpen: boolean        // true when spreads or dynamic keys hide some attributes
+  handlers: Handler[]       // { event, keys, calls, reads, writes, resolved }
   loc: { line: number; col: number }
 }
 ```
+
+`imports` is `{ name, from, line }[]`. Attributes, handlers, imports and script facts are
+produced by one shared analyser, `packages/extractors/core/src/script.ts` (with
+`script-handlers.ts` and `template.ts`). All four extractors call it, so a rule written once
+sees the same facts in React, Vue, Svelte and HTML. The `overlay.*` and `drawer.*` fixtures
+in the equivalence suite prove it.
 
 `StyleFacts` normalises every styling mechanism into one vocabulary:
 

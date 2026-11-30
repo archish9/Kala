@@ -14,7 +14,7 @@ How to run the tests, how they are organised, and what each suite actually prove
 ## Running tests
 
 ```bash
-pnpm test                                  # everything — 476 tests
+pnpm test                                  # everything — 742 tests
 pnpm test:watch                            # watch mode
 pnpm typecheck                             # tsc -b across all packages
 

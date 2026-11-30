@@ -85,6 +85,7 @@ Call `verify` with the files you touched.
   depend on ancestors this tool cannot see. It is information, not a failure.
 - `verify` handles `.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, and `.htm`.
 - Call `explain` with a finding id when the message alone is not enough to act on.
+- When a finding has a `guide`, call `platform_guide` with that `id` and follow it before changing the code. A `warn` from a platform rule may be left only when the guide's own "leave it" condition applies — say so in your summary.
 
 ## When a page is running
 

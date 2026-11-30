@@ -20,8 +20,11 @@ and `docs-links.test.ts` fails on a broken internal link or anchor.
 pnpm monorepo, packages depend downward:
 
 - `packages/kernel` — the IR, the lock (derived design-system state), the rule engine.
+  `verify` also catches outdated platform patterns (hand-made dialogs, library imports the
+  browser replaces): 14 `warn` rules in `packages/packs/rules/platform/`, fed by one shared
+  script/attribute analyser in `packages/extractors/core/src/script.ts`.
 - `packages/extractors/{core,react,vue,svelte,html,equivalence}` — parse source into IR.
-- `packages/packs` — the actual data: `rules/`, `guides/` (13 playbooks incl. `animate`),
+- `packages/packs` — the actual data: `rules/` (27 rules), `guides/` (13 playbooks incl. `animate`),
   `systems/` (12 curated design systems, each a `motion`/`type`/`space`/`color`/`shape`
   token set), `surfaces/`, `catalog/` (84 styles / 192 palettes / 74 typography pairings —
   the fallback tier `system_bootstrap` falls through to below a 0.55 curated fit; see

@@ -9,7 +9,7 @@ a finding. That is why a check that finds nothing is meaningful.
 
 ---
 
-## Source rules (13)
+## Source rules (27)
 
 These run on your files. Say: *"Check src/Settings.tsx against our design system"*.
 
@@ -100,6 +100,15 @@ directly inside another:
 
 It requires **both** a known radius and a known border width on both elements, so a rounded
 button inside a card does not trip it.
+
+**Modern platform rules** catch outdated patterns: a hand-built modal where `<dialog>` does the
+job, a body scroll lock written by hand, Escape-to-close wired in script, a library imported
+for something the browser now does, a switch made from a checkbox and `role="switch"`, a
+password field with no `autocomplete`. They are all `warn`. Each finding carries a `guide`: an
+id for `platform_guide`, which says what to build instead and when keeping the old pattern is
+fine. Accessible UI libraries (Radix, Headless UI, React Aria, MUI, Chakra, Mantine, Ark UI)
+are never flagged. There is no inline waiver. If you keep a flagged pattern on purpose, say so
+in your summary. `critique` groups these under "Modern platform".
 
 **Real-world state rules** are the answer to "only the happy path exists". kala reads your
 data sources (`fetch`, `useQuery`, `useSWR`, `useMutation`, `load`) and the branches around

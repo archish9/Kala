@@ -172,6 +172,10 @@ an untested rule cannot ship.
 Fixture paths are relative to the **rule file**. The loader resolves them to absolute paths
 so consumers do not need to know the convention.
 
+**`guide` (optional)** names a platform guide id. The engine copies it onto every finding
+from the rule, unless the hit sets its own. `explain` returns it too. Use it when a finding
+should point the agent at a `platform_guide`.
+
 ### Choosing a kind
 
 | Question the rule asks | Kind |
@@ -196,6 +200,14 @@ operators: eq  gte  lte  in  allIn  anyIn  not  and  or
 
 `and` and `or` evaluate every branch rather than short-circuiting, because short-circuiting
 past an `unknown` would hide it.
+
+The IR carries more than style facts. A node selector can use `attr`, which matches an HTML-spelled
+attribute (`{ "attr": { "role": "switch" } }`). Predicates also see, per node, `attrs`,
+`attrsOpen` (true when the attribute set is not fully known), and `handlers`
+(`{ event, keys, calls, reads, writes, resolved }`), and per document `imports`,
+`script.styleWrites` and `script.listeners`. Attribute and handler values are Facts, so the
+`unknown` contract applies to them. There are no builtins for handler or key logic; write that
+in a predicate.
 
 If more than roughly 15% of rules need the code escape hatch, the language is wrong and
 should be revisited rather than bypassed.
@@ -297,6 +309,10 @@ export default function missingErrorState(doc) {
                    msg: `${src.kind} has no error branch.` }))
 }
 ```
+
+**Keep data tables out of the rule JSON.** Every `.json` under `rules/` loads as a rule, so
+shared tables (the library list behind `platform-replaces-library`, the accessible-library
+allowlist) live as `.mjs` modules under `rules/predicates/lib/` and the predicates import them.
 
 **The `unknown` contract still applies.** Check `fact.state === 'known'` before using a
 value. A predicate that reads `.value` off an unknown fact is inventing findings, which the

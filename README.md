@@ -88,8 +88,8 @@ More phrasings for every task: **[What to say](Documentation/users/03-prompts.md
 
 - **[9 MCP tools](Documentation/users/04-tools.md)** — `system_status`, `system_bootstrap`,
   `surface_brief`, `guide`, `platform_guide`, `verify`, `inspect`, `critique`, `explain`
-- **[13 source rules](Documentation/users/08-what-kala-checks.md)** across scale,
-  consistency, accessibility, craft, and real-world states
+- **[27 source rules](Documentation/users/08-what-kala-checks.md)** across scale,
+  consistency, accessibility, craft, real-world states, and outdated web patterns
 - **[3 rendered checks](Documentation/users/08-what-kala-checks.md#rendered-checks-3)** —
   computed contrast, horizontal overflow, touch target size
 - **[12 curated design systems](Documentation/users/06-design-systems.md)** with generated
@@ -100,7 +100,7 @@ More phrasings for every task: **[What to say](Documentation/users/03-prompts.md
 - **Native-platform guidance** — 169 guides from Google's Modern Web Guidance (Apache-2.0),
   vendored into the packs and surfaced through `surface_brief`, `guide`, and `platform_guide`
 - **4 framework extractors** proven equivalent by a dedicated test suite
-- **492 tests**, typechecked under `strict` and `exactOptionalPropertyTypes`
+- **742 tests**, typechecked under `strict` and `exactOptionalPropertyTypes`
 - **No browser required** — the rendered pass is opt-in and degrades cleanly
 - **No network calls, no API keys** — static data plus deterministic code; nothing kala does
   depends on an external service
