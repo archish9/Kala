@@ -131,3 +131,24 @@ describe('svelte handlers and script', () => {
     expect(() => sv('<script>const a = 1</script>\n<div {#if}></div>')).toThrow()
   })
 })
+
+describe('svelte script scopes', () => {
+  it('the same name imported in the module and instance scripts is not a parse failure', () => {
+    const doc = sv([
+      '<script context="module">',                  // 1
+      "  import { x } from './a'",                  // 2
+      '</script>',                                  // 3
+      '<script>',                                   // 4
+      "  import { x } from './a'",                  // 5
+      "  document.body.style.overflow = 'hidden'",  // 6
+      '</script>',
+      '<div>x</div>'
+    ].join('\n'))
+    expect(doc.degraded).toEqual([])
+    expect(doc.imports).toEqual([
+      { name: 'x', from: './a', line: 2 },
+      { name: 'x', from: './a', line: 5 }
+    ])
+    expect(doc.script.styleWrites).toEqual([{ target: 'body', prop: 'overflow', value: 'hidden', line: 6 }])
+  })
+})

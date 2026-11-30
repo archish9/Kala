@@ -1,8 +1,8 @@
 import { parse as parseSfc } from '@vue/compiler-sfc'
 import {
   resolveTailwindClasses, parseInlineStyle, parseStyleSheet,
-  declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, emptyScriptContext,
-  boundAttr, literalFromSource, joinScriptBlocks, readsTarget,
+  declsToStyleFacts, rulesFor, mergeFacts, analyzeScriptBlocks, emptyScriptContext,
+  boundAttr, literalFromSource, readsTarget,
   type ElementKey, type CssRule, type ScriptContext
 } from '@kala/extractor-core'
 import {
@@ -119,10 +119,7 @@ const scriptContext = (descriptor: any): ScriptContext => {
     .filter(Boolean)
     .sort((a: any, b: any) => a.loc.start.offset - b.loc.start.offset)
   if (blocks.length === 0) return emptyScriptContext()
-  return analyzeScript(
-    joinScriptBlocks(blocks.map((b: any) => ({ content: b.content, line: b.loc.start.line }))),
-    { lineOffset: 0 }
-  )
+  return analyzeScriptBlocks(blocks.map((b: any) => ({ content: b.content, line: b.loc.start.line })))
 }
 
 export const extractVue = (source: string, file: string): IRDoc => {

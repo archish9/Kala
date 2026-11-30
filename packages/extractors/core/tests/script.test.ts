@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { analyzeScript, emptyScriptContext } from '../src/script.js'
+import { analyzeScript, analyzeScriptBlocks, emptyScriptContext } from '../src/script.js'
 
 const at0 = { lineOffset: 0 }
 
@@ -223,6 +223,31 @@ describe('analyzeScript — styleWrites', () => {
       { target: 'body', prop: 'overflow', value: null, line: 6 }
     ])
   })
+
+  it('records one write per literal branch of a conditional or logical value', () => {
+    const code = [
+      "document.body.style.overflow = open ? 'hidden' : ''",                     // 1
+      "document.body.style.overflow = (open ? ('hidden') : 'auto')",            // 2
+      "document.documentElement.style.overflow = open && 'hidden'",             // 3
+      "document.body.style.setProperty('overflow', a ? 'hidden' : b ? 'clip' : '')", // 4
+      "Object.assign(document.body.style, { overflow: locked ? 'hidden' : prev })",  // 5
+      "document.body.style.overflow = a ? 'hidden' : 'hidden'",                 // 6
+      'document.body.style.overflow = a ? b : c'                                // 7
+    ].join('\n')
+    expect(analyzeScript(code, at0).script.styleWrites).toEqual([
+      { target: 'body', prop: 'overflow', value: 'hidden', line: 1 },
+      { target: 'body', prop: 'overflow', value: '', line: 1 },
+      { target: 'body', prop: 'overflow', value: 'hidden', line: 2 },
+      { target: 'body', prop: 'overflow', value: 'auto', line: 2 },
+      { target: 'html', prop: 'overflow', value: 'hidden', line: 3 },
+      { target: 'body', prop: 'overflow', value: 'hidden', line: 4 },
+      { target: 'body', prop: 'overflow', value: 'clip', line: 4 },
+      { target: 'body', prop: 'overflow', value: '', line: 4 },
+      { target: 'body', prop: 'overflow', value: 'hidden', line: 5 },
+      { target: 'body', prop: 'overflow', value: 'hidden', line: 6 },
+      { target: 'body', prop: 'overflow', value: null, line: 7 }
+    ])
+  })
 })
 
 describe('analyzeScript — listeners', () => {
@@ -315,5 +340,26 @@ describe('analyzeScript — failure', () => {
     expect(ctx.script).toEqual({ styleWrites: [], listeners: [] })
     expect(ctx.degraded).toEqual([])
     expect(ctx.handlerFromExpression('onKey', 'keydown').resolved).toBe(false)
+  })
+})
+
+describe('analyzeScriptBlocks', () => {
+  const a = { content: "import { x } from 'a'", line: 1 }
+  const b = { content: "import { x } from 'a'\ndocument.body.style.overflow = 'hidden'", line: 3 }
+
+  it('drops a redeclaration that only the join created, keeping the joined facts', () => {
+    const ctx = analyzeScriptBlocks([a, b])
+    expect(ctx.degraded).toEqual([])
+    expect(ctx.imports.map(i => i.line)).toEqual([1, 3])
+    expect(ctx.script.styleWrites).toEqual([{ target: 'body', prop: 'overflow', value: 'hidden', line: 4 }])
+  })
+
+  it('keeps the degradation when a block is broken on its own', () => {
+    expect(analyzeScriptBlocks([a, { content: 'let y = 1; let y = 2', line: 3 }]).degraded).toHaveLength(1)
+    expect(analyzeScriptBlocks([a, { content: 'const = = ;', line: 3 }]).degraded).toHaveLength(1)
+  })
+
+  it('matches analyzeScript for a single block', () => {
+    expect(analyzeScriptBlocks([{ content: 'let y = 1; let y = 2', line: 1 }]).degraded).toHaveLength(1)
   })
 })

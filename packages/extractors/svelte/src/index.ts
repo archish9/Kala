@@ -1,8 +1,8 @@
 import { parse } from 'svelte/compiler'
 import {
   resolveTailwindClasses, parseInlineStyle, parseStyleSheet,
-  declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, emptyScriptContext,
-  boundAttr, joinScriptBlocks, readsTarget,
+  declsToStyleFacts, rulesFor, mergeFacts, analyzeScriptBlocks, emptyScriptContext,
+  boundAttr, readsTarget,
   type ElementKey, type CssRule, type ScriptBlock, type ScriptContext
 } from '@kala/extractor-core'
 import {
@@ -215,7 +215,7 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
     content: b.content, line: locAt(starts, b.start).line
   }))
   const ctx = blocks.length > 0
-    ? analyzeScript(joinScriptBlocks(blocks), { lineOffset: 0 })
+    ? analyzeScriptBlocks(blocks)
     : emptyScriptContext()
   const degraded = [...ctx.degraded]
   if (scriptError !== null && degraded.length === 0) {

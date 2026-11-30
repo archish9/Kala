@@ -10,7 +10,7 @@ export {
 } from './selectors.js'
 export { mergeFacts } from './merge.js'
 export {
-  analyzeScript, emptyScriptContext, type ScriptContext, type AnalyzeOptions
+  analyzeScript, analyzeScriptBlocks, emptyScriptContext, type ScriptContext, type AnalyzeOptions
 } from './script.js'
 export {
   boundAttr, literalFromSource, joinScriptBlocks, readsTarget, type ScriptBlock

@@ -1,7 +1,7 @@
 import { parse } from 'parse5'
 import {
   resolveTailwindClasses, parseInlineStyle, parseStyleSheet,
-  declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, emptyScriptContext,
+  declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, analyzeScriptBlocks, emptyScriptContext,
   joinScriptBlocks, type ElementKey, type CssRule, type ScriptBlock, type ScriptContext
 } from '@kala/extractor-core'
 import {
@@ -60,9 +60,8 @@ const analyseScripts = (scripts: Scripts) => {
   const classic = scripts.classic.length > 0
     ? analyzeScript(joinScriptBlocks(scripts.classic), { lineOffset: 0, sourceType: 'script' })
     : null
-  const module = scripts.module.length > 0
-    ? analyzeScript(joinScriptBlocks(scripts.module), { lineOffset: 0 })
-    : null
+  // Each module script is its own scope, so the same import in two is legal.
+  const module = scripts.module.length > 0 ? analyzeScriptBlocks(scripts.module) : null
   const ctxs = [classic, module].filter((c): c is ScriptContext => c !== null)
   const byLine = <T extends { line: number }>(xs: T[]): T[] => xs.sort((a, b) => a.line - b.line)
 

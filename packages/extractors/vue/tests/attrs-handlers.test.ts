@@ -91,3 +91,30 @@ describe('vue handlers and script', () => {
     expect(doc.imports).toEqual([{ name: 'x', from: 'y', line: 2 }])
   })
 })
+
+describe('vue script scopes', () => {
+  it('the same name imported in <script> and <script setup> is not a parse failure', () => {
+    const doc = sfc('<div />', [
+      '<script>',                                   // 1
+      "import { ref } from 'vue'",                  // 2
+      "export default { name: 'A' }",               // 3
+      '</script>',                                  // 4
+      '<script setup>',                             // 5
+      "import { ref } from 'vue'",                  // 6
+      "document.body.style.overflow = 'hidden'",    // 7
+      '</script>',
+      ''
+    ].join('\n'))
+    expect(doc.degraded).toEqual([])
+    expect(doc.imports).toEqual([
+      { name: 'ref', from: 'vue', line: 2 },
+      { name: 'ref', from: 'vue', line: 6 }
+    ])
+    expect(doc.script.styleWrites).toEqual([{ target: 'body', prop: 'overflow', value: 'hidden', line: 7 }])
+  })
+
+  it('a real error inside one block still degrades', () => {
+    const doc = sfc('<div />', "<script>\nimport { ref } from 'vue'\n</script>\n<script setup>\nlet x = 1; let x = 2\n</script>\n")
+    expect(doc.degraded?.map(d => d.code)).toEqual(['SCRIPT_PARSE_FAILED'])
+  })
+})

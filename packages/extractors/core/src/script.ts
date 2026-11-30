@@ -9,6 +9,7 @@ import {
   handlerFromNode, handlerFromFunction, unresolvedHandler,
   type AnyNode, type FnTable
 } from './script-handlers.js'
+import { joinScriptBlocks, type ScriptBlock } from './template.js'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -101,6 +102,31 @@ const valueOf = (n: AnyNode): string | null => {
   return v === undefined ? null : String(v)
 }
 
+/** Literal results a value can take: `open ? 'hidden' : ''` → both. */
+const branchLiterals = (n: AnyNode, out: string[]): void => {
+  n = unwrap(n)
+  if (n?.type === 'ConditionalExpression') {
+    branchLiterals(n.consequent, out)
+    branchLiterals(n.alternate, out)
+  } else if (n?.type === 'LogicalExpression') {
+    branchLiterals(n.left, out)
+    branchLiterals(n.right, out)
+  } else {
+    const v = valueOf(n)
+    if (v !== null && !out.includes(v)) out.push(v)
+  }
+}
+
+/**
+ * Every value a style write may store: one per distinct literal branch of a
+ * conditional or logical expression, else the single literal, else null.
+ */
+const valuesOf = (n: AnyNode): Array<string | null> => {
+  const out: string[] = []
+  branchLiterals(n, out)
+  return out.length > 0 ? out : [null]
+}
+
 const listenerTarget = (n: AnyNode): Listener['target'] => {
   n = unwrap(n)
   if (n?.type !== 'Identifier') return 'other'
@@ -117,9 +143,13 @@ const failed = (detail: string, recovered = false): Degraded => ({
       + 'handler references into it are unresolved'
 })
 
+/** Contexts whose parse failed outright (no facts), as opposed to a recovered parse. */
+const fatal = new WeakSet<ScriptContext>()
+
 const failedContext = (err: unknown): ScriptContext => {
   const empty = emptyScriptContext()
   empty.degraded.push(failed(err instanceof Error ? err.message : String(err)))
+  fatal.add(empty)
   return empty
 }
 
@@ -145,6 +175,33 @@ export const analyzeScript = (code: string, opts: AnalyzeOptions): ScriptContext
     // A parse error, or a walk over a partially recovered AST that threw.
     return failedContext(err)
   }
+}
+
+/** True when `code` parses with no errors at all, recovered or fatal. */
+const parsesCleanly = (code: string, opts: AnalyzeOptions): boolean => {
+  try {
+    return (parseScript(code, opts).errors ?? []).length === 0
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Several script blocks analysed as one source on their real file lines (one
+ * function table, `lineOffset: 0`). Blocks that are separate scopes at runtime
+ * (Vue `<script>` + `<script setup>`, Svelte module + instance, two HTML module
+ * scripts) may each import the same name, which the joined source reports as a
+ * redeclaration. When every block parses cleanly on its own, such a recovered
+ * error came from the join alone and is dropped; facts always come from the join.
+ */
+export const analyzeScriptBlocks = (
+  blocks: ScriptBlock[], opts: Omit<AnalyzeOptions, 'lineOffset'> = {}
+): ScriptContext => {
+  const at0: AnalyzeOptions = { ...opts, lineOffset: 0 }
+  const ctx = analyzeScript(joinScriptBlocks(blocks), at0)
+  if (blocks.length < 2 || ctx.degraded.length === 0 || fatal.has(ctx)) return ctx
+  if (!blocks.every(b => parsesCleanly(b.content, at0))) return ctx
+  return { ...ctx, degraded: [] }
 }
 
 const analyze = (code: string, opts: AnalyzeOptions): ScriptContext => {
@@ -174,8 +231,11 @@ const analyze = (code: string, opts: AnalyzeOptions): ScriptContext => {
     const v = literal(from)
     if (typeof v === 'string') imports.push({ name: '*', from: v, line: lineOf(n) })
   }
-  const write = (target: StyleWrite['target'], prop: string, value: string | null, n: AnyNode) => {
-    styleWrites.push({ target, prop: cssProp(prop), value, line: lineOf(n) })
+  /** One StyleWrite per value `valueNode` can take, all on the same target, prop and line. */
+  const write = (target: StyleWrite['target'], prop: string, valueNode: AnyNode, n: AnyNode) => {
+    for (const value of valuesOf(valueNode)) {
+      styleWrites.push({ target, prop: cssProp(prop), value, line: lineOf(n) })
+    }
   }
 
   // noScope: scope tracking is unused here, and it throws on errors the parser
@@ -217,7 +277,7 @@ const analyze = (code: string, opts: AnalyzeOptions): ScriptContext => {
       const owner = styleOwner(left.object)
       const prop = propName(left)
       if (owner === null || prop === null) return
-      write(elementTarget(owner), prop, valueOf(path.node.right), path.node)
+      write(elementTarget(owner), prop, path.node.right, path.node)
     },
     'CallExpression|OptionalCallExpression'(path: NodePath<any>) {
       const n = path.node
@@ -240,14 +300,14 @@ const analyze = (code: string, opts: AnalyzeOptions): ScriptContext => {
         for (const p of props.properties) {
           if (p.type !== 'ObjectProperty' || p.computed) continue
           const key = p.key.type === 'Identifier' ? p.key.name : literal(p.key)
-          if (typeof key === 'string') write(elementTarget(owner), key, valueOf(p.value), n)
+          if (typeof key === 'string') write(elementTarget(owner), key, p.value, n)
         }
       } else if (method === 'setProperty') {
         // document.body.style.setProperty('overflow', 'hidden')
         const owner = styleOwner(obj)
         const prop = literal(args[0])
         if (owner !== null && typeof prop === 'string') {
-          write(elementTarget(owner), prop, valueOf(args[1]), n)
+          write(elementTarget(owner), prop, args[1], n)
         }
       } else if ((method === 'add' || method === 'toggle')
         && isMember(obj) && propName(obj) === 'classList') {

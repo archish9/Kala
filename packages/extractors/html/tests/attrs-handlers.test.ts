@@ -69,3 +69,29 @@ describe('html handlers and scripts', () => {
     expect(div.handlers[1]).toMatchObject({ keys: ['Enter'], calls: ['relay', 'save'] })
   })
 })
+
+describe('html script scopes', () => {
+  it('the same name imported in two module scripts is not a parse failure', () => {
+    const doc = h([
+      '<div>x</div>',                               // 1
+      '<script type="module">',                     // 2
+      "  import { x } from './a.js'",               // 3
+      '</script>',                                  // 4
+      '<script type="module">',                     // 5
+      "  import { x } from './a.js'",               // 6
+      "  document.body.style.overflow = 'hidden'",  // 7
+      '</script>'
+    ].join('\n'))
+    expect(doc.degraded).toEqual([])
+    expect(doc.imports).toEqual([
+      { name: 'x', from: './a.js', line: 3 },
+      { name: 'x', from: './a.js', line: 6 }
+    ])
+    expect(doc.script.styleWrites).toEqual([{ target: 'body', prop: 'overflow', value: 'hidden', line: 7 }])
+  })
+
+  it('a real error inside one module script still degrades', () => {
+    const doc = h('<script type="module">\nimport { x } from "./a.js"\n</script>\n<script type="module">\nlet y = 1; let y = 2\n</script>')
+    expect(doc.degraded?.map(d => d.code)).toEqual(['SCRIPT_PARSE_FAILED'])
+  })
+})
