@@ -1,0 +1,25 @@
+{
+  "surfaces": {
+    "settings":  ["validate-input-after-interaction", "required-field-feedback", "accessible-error-announcement", "dialog", "switch", "forms"],
+    "auth":      ["autofill-sign-in-form", "autofill-sign-up-form", "sms-otp-form", "validate-input-after-interaction", "accessible-error-announcement", "forms"],
+    "form":      ["validate-input-after-interaction", "required-field-feedback", "form-fields-automatically-fit-contents", "branded-select-styling", "accessible-error-announcement", "forms"],
+    "list":      ["responsive-table", "sortable-table", "spinner", "defer-rendering-heavy-content", "state-aware-sticky-headers"],
+    "dashboard": ["responsive-table", "spinner", "progress", "size-aware-styling", "defer-rendering-heavy-content", "navigation-drawer"],
+    "landing":   ["optimize-image-priority", "navbar", "cross-document-transitions", "scroll-entry-exit-effects", "fluid-scaling", "typography"]
+  },
+  "actions": {
+    "bolder":   ["equal-width-text-lines", "visual-effects", "typography"],
+    "quieter":  ["content-first-noise-reduction", "color"],
+    "distill":  ["accordion", "interactive-content-reveal", "content-first-noise-reduction"],
+    "harden":   ["accessible-error-announcement", "required-field-feedback", "respect-os-text-scale", "single-line-overflow", "accessibility"],
+    "animate":  ["animate-element-entry-exit", "animate-to-from-top-layer", "same-document-transitions", "cross-document-transitions", "animate-to-intrinsic-sizes", "motion"],
+    "typeset":  ["improve-text-layout-and-legibility", "equal-width-text-lines", "visually-stable-font-fallbacks", "typography"],
+    "layout":   ["size-aware-styling", "css-layout"],
+    "colorize": ["dark-mode", "contrast-color", "color"],
+    "delight":  ["physics-based-easing", "scroll-entry-exit-effects", "carousel-slide-effects"],
+    "clarify":  ["breadcrumbs", "interest-triggered-tooltips", "accessible-error-announcement", "scrollspy"],
+    "adapt":    ["size-aware-styling", "fluid-scaling", "responsive-design", "form-factor-adaptation", "respect-os-text-scale"],
+    "optimize": ["optimize-image-priority", "break-up-long-tasks", "identify-inp-causes", "defer-rendering-heavy-content", "performance"],
+    "onboard":  ["persistent-app-tours", "natural-interactions"]
+  }
+}

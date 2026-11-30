@@ -9,7 +9,7 @@ export type PlatformIndexEntry = {
   description: string
   features: string[]
   related: string[]
-  baseline: string
+  baseline: 'widely' | 'newly' | 'limited' | 'unknown'
   hub: boolean
   essentials: string[]
   path: string
@@ -24,10 +24,16 @@ export type PlatformSnapshot = {
   license: string
 }
 
+export type PlatformMap = {
+  surfaces: Record<string, string[]>
+  actions: Record<string, string[]>
+}
+
 export type PlatformData = {
   guides: PlatformIndexEntry[]
   byId: Map<string, PlatformIndexEntry>
   snapshot: PlatformSnapshot
+  map: PlatformMap
   dir: string
 }
 
@@ -46,6 +52,35 @@ export type PlatformSection = {
 export const PLATFORM_SOURCE = (version: string): string =>
   `Modern Web Guidance (Apache-2.0), snapshot ${version}. Mechanism only — every colour, size, space, radius, font, duration and easing comes from this project's tokens.`
 
+const isIdTable = (v: unknown): v is Record<string, string[]> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v) &&
+  Object.values(v).every(
+    a => Array.isArray(a) && a.every(x => typeof x === 'string')
+  )
+
+const loadMap = async (
+  dir: string
+): Promise<{ map: PlatformMap; degraded: Degraded[] }> => {
+  const path = join(dir, 'map.json')
+  try {
+    const raw = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>
+    const { surfaces, actions } = raw
+    if (!isIdTable(surfaces) || !isIdTable(actions)) {
+      throw new Error('map.json must hold "surfaces" and "actions" tables of id arrays')
+    }
+    return { map: { surfaces, actions }, degraded: [] }
+  } catch (err) {
+    return {
+      map: { surfaces: {}, actions: {} },
+      degraded: [{
+        code: 'PLATFORM_MAP_INVALID', path,
+        detail: (err as Error).message,
+        impact: 'no surface/action platform guidance'
+      }]
+    }
+  }
+}
+
 export const loadPlatform = async (
   dir: string
 ): Promise<{ data: PlatformData | null; degraded: Degraded[] }> => {
@@ -57,7 +92,8 @@ export const loadPlatform = async (
       await readFile(join(dir, 'SNAPSHOT.json'), 'utf8')
     ) as PlatformSnapshot
     const byId = new Map(guides.map(g => [g.id, g]))
-    return { data: { guides, byId, snapshot, dir }, degraded: [] }
+    const { map, degraded } = await loadMap(dir)
+    return { data: { guides, byId, snapshot, map, dir }, degraded }
   } catch (err) {
     return {
       data: null,

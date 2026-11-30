@@ -1,5 +1,9 @@
+import { mkdtemp, copyFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { PLATFORM_DIR } from '@kala/packs'
+import { PLATFORM_DIR, SURFACES_DIR } from '@kala/packs'
+import { loadSurfaces, GUIDE_ACTIONS } from '../src/index.js'
 import {
   loadPlatform, searchPlatform, platformSection, readPlatformGuide, PLATFORM_SOURCE
 } from '../src/platform.js'
@@ -40,6 +44,7 @@ describe('platform', () => {
     expect(s.essentials.flatMap(e => e.lines).length).toBeLessThanOrEqual(24)
     for (const e of s.essentials) expect(e.lines.length).toBeLessThanOrEqual(4)
     expect(s.essentials[0]!.guide).not.toBe('forms')
+    expect(s.guides[s.guides.length - 1]!.id).toBe('forms')
     expect(s.source).toContain('Mechanism only')
     expect(s.source).toBe(PLATFORM_SOURCE(data!.snapshot.version))
   })
@@ -52,5 +57,29 @@ describe('platform', () => {
     expect(g!.text.startsWith('<!--')).toBe(false)
     expect((await readPlatformGuide('DIALOG', data!))!.id).toBe('dialog')
     expect(await readPlatformGuide('nope', data!)).toBeNull()
+  })
+  it('maps every surface and every guide action', async () => {
+    const { surfaces } = await loadSurfaces(SURFACES_DIR)
+    expect(Object.keys(data!.map.surfaces).sort()).toEqual(surfaces.map(s => s.id).sort())
+    expect(Object.keys(data!.map.actions).sort()).toEqual([...GUIDE_ACTIONS].sort())
+  })
+  it('every mapped id exists, non-empty, <= 6 per entry, no duplicates', () => {
+    for (const ids of [...Object.values(data!.map.surfaces), ...Object.values(data!.map.actions)]) {
+      expect(ids.length).toBeGreaterThan(0)
+      expect(ids.length).toBeLessThanOrEqual(6)
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const id of ids) expect(data!.byId.has(id)).toBe(true)
+    }
+  })
+  it('degrades with PLATFORM_MAP_INVALID on a missing or invalid map', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'plat-'))
+    for (const f of ['index.json', 'SNAPSHOT.json']) await copyFile(join(PLATFORM_DIR, f), join(dir, f))
+    const missing = await loadPlatform(dir)
+    expect(missing.data!.map).toEqual({ surfaces: {}, actions: {} })
+    expect(missing.degraded[0]!.code).toBe('PLATFORM_MAP_INVALID')
+    await writeFile(join(dir, 'map.json'), '{"surfaces":[]}')
+    const bad = await loadPlatform(dir)
+    expect(bad.data!.map).toEqual({ surfaces: {}, actions: {} })
+    expect(bad.degraded[0]!.code).toBe('PLATFORM_MAP_INVALID')
   })
 })
