@@ -996,7 +996,7 @@
     "baseline": "limited",
     "hub": true,
     "essentials": [
-      "1. [1 Fundamentals](#1-fundamentals) 1. [Which layout mode to use?](#11-which-layout-mode-to-use) 2. [Working principles](#12-working-principles) 2. [2 Flexbox](#2-flexbox) 3. [3 Grid and subgrid](#3-grid-and-subgrid) 1. [Code example: gri…"
+      "Lean on the browser's layout engine when possible for better performance. Reach for intrinsic sizing, logical properties, and `aspect-ratio` before resorting to hardcoded dimensions or complicated media-queries."
     ],
     "path": "guides/css/css-layout.md"
   },
