@@ -9,3 +9,15 @@ export function Screen() {
     </>
   )
 }
+
+declare function close(): void
+
+/** `close()` alone counts here because the file holds a native <dialog>. */
+export function Dismiss() {
+  return (
+    <>
+      <button onClick={() => close()}>Dismiss</button>
+      <dialog>Hi</dialog>
+    </>
+  )
+}

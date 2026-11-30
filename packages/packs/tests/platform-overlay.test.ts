@@ -59,3 +59,30 @@ describe('overlay equivalence fixtures through the full rule pack', () => {
     expect(r.findings).toEqual([])
   })
 })
+
+describe('review fixes', () => {
+  const run = async (doc: IRDoc, id: string) => {
+    const { rules } = await loadPack(RULES)
+    const r = runRules([doc], rules.filter(x => x.id === id), LOCK, await loadPredicates())
+    return r.findings
+  }
+
+  it('manual-escape-close ignores addEventListener on a plain element (HTML search input)', async () => {
+    const html = `<input id="q">
+<ul role="listbox"></ul>
+<script>
+  const q = document.getElementById('q')
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') q.value = '' })
+</script>`
+    expect(await run(extractHtml(html, 'search.html'), 'manual-escape-close')).toEqual([])
+  })
+
+  it('imperative-dialog-control: bare close() needs a native dialog in the file', async () => {
+    const withDialog = `declare function close(): void
+export const A = () => <><button onClick={() => close()}>x</button><dialog /></>`
+    const without = `declare function close(): void
+export const A = () => <button onClick={() => close()}>x</button>`
+    expect(await run(extractReact(withDialog, 'a.tsx'), 'imperative-dialog-control')).toHaveLength(1)
+    expect(await run(extractReact(without, 'b.tsx'), 'imperative-dialog-control')).toEqual([])
+  })
+})

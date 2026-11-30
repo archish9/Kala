@@ -32,6 +32,8 @@ export default function manualEscapeClose(doc) {
     for (const h of n.handlers ?? []) if (closesOnEscape(h)) out.push(hit(n.loc.line))
   }
   for (const l of doc.script?.listeners ?? []) {
+    // Listeners on other elements are unlinked to nodes, so the input/textarea exemption can't apply.
+    if (l.target === 'other') continue
     if (closesOnEscape(l.handler)) out.push(hit(l.line))
   }
   return out
