@@ -11,9 +11,7 @@ import { parseArgs } from 'node:util'
 import {
   INCLUDED_CATEGORIES,
   isHub,
-  rewriteGuideRefs,
-  stripMwgInstructions,
-  findForbidden,
+  prepareGuideBody,
   extractEssentials,
   collapseBaseline,
   relatedIds,
@@ -40,6 +38,17 @@ const exists = (p) => access(p).then(() => true, () => false)
 
 const meta = JSON.parse(await readFile(join(from, 'gen', 'guides.json'), 'utf8'))
 
+// Find MWG's LICENSE before anything is written: a snapshot without it can't ship.
+const licenseSrc = [join(from, 'LICENSE'), join(from, '..', '..', 'LICENSE'), join(from, '..', 'LICENSE')]
+let license = null
+for (const l of licenseSrc) {
+  if (await exists(l)) {
+    license = l
+    break
+  }
+}
+if (!license) fail("could not find MWG's LICENSE near --from; platform/ was not changed")
+
 // Read every built guide (excluded ones too: their titles are needed for rewriting).
 const all = []
 for (const m of meta) {
@@ -59,9 +68,12 @@ const titles = new Map(all.map((g) => [g.id, h1Title(g.raw) ?? g.id.replace(/-/g
 const entries = []
 const files = new Map()
 for (const g of kept) {
-  const body = stripMwgInstructions(rewriteGuideRefs(g.raw, known, titles))
-  const forbidden = findForbidden(body)
-  if (forbidden.length) fail(`guide ${g.id} still contains MWG instructions: ${forbidden[0]}`)
+  const { body, stripped, unresolved } = prepareGuideBody(g.raw, known, titles)
+  if (unresolved.length) {
+    const u = unresolved[0]
+    fail(`guide ${g.id} line ${u.line} has a guide reference the rewrite did not recognise: ${u.text.trim()}`)
+  }
+  for (const l of stripped) console.log(`stripped from ${g.id}: ${l.trim()}`)
   const fences = body.split('\n').filter((l) => l.startsWith('```')).length
   if (fences % 2 !== 0) fail(`guide ${g.id} has unbalanced code fences after stripping`)
   const md = `${modificationNotice(g.id, values.version)}\n${body}`
@@ -122,16 +134,7 @@ const snapshot = {
 }
 await writeFile(join(OUT, 'SNAPSHOT.json'), JSON.stringify(snapshot, null, 2) + '\n')
 
-const licenseSrc = [join(from, 'LICENSE'), join(from, '..', '..', 'LICENSE'), join(from, '..', 'LICENSE')]
-let licensed = false
-for (const l of licenseSrc) {
-  if (await exists(l)) {
-    await cp(l, join(OUT, 'LICENSE'))
-    licensed = true
-    break
-  }
-}
-if (!licensed) fail("could not find MWG's LICENSE near --from; copy it to platform/LICENSE manually")
+await cp(license, join(OUT, 'LICENSE'))
 
 const added = entries.filter((e) => !prev.has(e.id)).length
 const removed = [...prev.keys()].filter((id) => !known.has(id)).length

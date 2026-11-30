@@ -60,6 +60,29 @@ export function findForbidden(md) {
   return md.split('\n').filter((l) => FORBIDDEN_RE.test(l))
 }
 
+// A `retrieve "<id>"` command left after rewriting is a guide reference in a
+// format GUIDE_REF_RE did not recognise; stripping it would lose the link silently.
+const UNRESOLVED_REF_RE = /\bretrieve\s+"/
+
+export function findUnresolvedRefs(md) {
+  const out = []
+  md.split('\n').forEach((text, i) => {
+    if (UNRESOLVED_REF_RE.test(text)) out.push({ line: i + 1, text })
+  })
+  return out
+}
+
+// Rewrite guide references, check that none survived unrecognised (on the
+// rewritten text, before anything is stripped), then strip MWG CLI lines.
+export function prepareGuideBody(raw, known, titles) {
+  const rewritten = rewriteGuideRefs(raw, known, titles)
+  return {
+    unresolved: findUnresolvedRefs(rewritten),
+    stripped: findForbidden(rewritten),
+    body: stripMwgInstructions(rewritten)
+  }
+}
+
 const MAX_LINE = 240
 const MAX_ESSENTIALS = 6
 
@@ -83,6 +106,18 @@ function unwrapComment(line) {
   return null
 }
 
+// A table-of-contents entry or bare link list: once the links are removed,
+// less text is left than the link labels themselves carried.
+const MD_LINK_RE = /\[([^\]]*)\]\([^)]*\)/g
+
+export function isLinkLine(line) {
+  const t = line.replace(/^\s*(?:[-*]|\d+\.)\s+/, '').replace(/\*\*/g, '')
+  const labels = [...t.matchAll(MD_LINK_RE)].map((m) => m[1]).join('')
+  if (!labels) return false
+  const rest = t.replace(MD_LINK_RE, '').replace(/[^\p{L}\p{N}]/gu, '')
+  return rest.length < labels.replace(/[^\p{L}\p{N}]/gu, '').length
+}
+
 function overviewParagraph(lines) {
   const i = lines.findIndex((l) => /^##\s+Overview\s*$/i.test(l))
   if (i < 0) return null
@@ -94,6 +129,7 @@ function overviewParagraph(lines) {
       if (out.length) break
       continue
     }
+    if (isLinkLine(l)) continue
     out.push(l.trim())
   }
   return out.length ? out.join(' ') : null
@@ -120,6 +156,7 @@ function firstParagraphUnderH1(lines) {
       if (out.length) break
       continue
     }
+    if (isLinkLine(l)) continue
     out.push(l.trim())
   }
   return out.length ? out.join(' ') : null
@@ -141,6 +178,7 @@ export function extractEssentials(md, description) {
     } else {
       text = raw
     }
+    if (isLinkLine(text)) continue
     const stripped = text.replace(/^\s*(?:[-*]|\d+\.)\s+/, '').replace(/\*\*/g, '')
     const line = clean(stripped)
     if (line && isDirective(line) && !found.includes(line)) found.push(line)

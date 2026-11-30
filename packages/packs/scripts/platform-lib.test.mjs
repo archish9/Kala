@@ -28,6 +28,28 @@ describe('stripMwgInstructions / findForbidden', () => {
   })
 })
 
+describe('prepareGuideBody', () => {
+  const known = new Set(['dialog'])
+  const titles = new Map()
+  it('rewrites recognised refs and reports the CLI lines it strips', () => {
+    const raw = `# T\nSee ${REF('dialog')}.\nRun \`npx -y modern-web-guidance@latest search "x"\`\nkeep`
+    const r = L.prepareGuideBody(raw, known, titles)
+    expect(r.unresolved).toEqual([])
+    expect(r.body).toBe('# T\nSee `dialog` (see `platform_guide` id `dialog`).\nkeep')
+    expect(r.stripped).toEqual(['Run `npx -y modern-web-guidance@latest search "x"`'])
+  })
+  it('detects a guide reference in a format the rewrite does not recognise instead of stripping it silently', () => {
+    const raw = '# T\nok\nSee `dialog` (via `npx modern-web-guidance@1.0.2 retrieve "dialog"`).'
+    const r = L.prepareGuideBody(raw, known, titles)
+    expect(r.unresolved).toEqual([
+      { line: 3, text: 'See `dialog` (via `npx modern-web-guidance@1.0.2 retrieve "dialog"`).' }
+    ])
+  })
+  it('findUnresolvedRefs ignores rewritten refs', () => {
+    expect(L.findUnresolvedRefs('`dialog` (see `platform_guide` id `dialog`)')).toEqual([])
+  })
+})
+
 describe('extractEssentials', () => {
   it('takes bold, inline and code-comment directives in order, cleaned', () => {
     const md = [
@@ -54,6 +76,14 @@ describe('extractEssentials', () => {
   it('falls back to the first paragraph under the H1, then the description', () => {
     expect(L.extractEssentials('# T\n\nFirst para.\n\n## X', 'd')).toEqual(['First para.'])
     expect(L.extractEssentials('# T\n\n## X\n\n```\ncode\n```', 'The description.')).toEqual(['The description.'])
+  })
+  it('skips table-of-contents / link-only lines', () => {
+    const toc = '# T\n\n1. [1 Fundamentals](#1-fundamentals)\n   1. [Which?](#11-which)\n2. [2 Flexbox](#2-flexbox)\n\n## 1 Fundamentals\n\nLean on the layout engine.\n'
+    expect(L.extractEssentials(toc, 'd')).toEqual(['Lean on the layout engine.'])
+    const overview = '# T\n\n## Overview\n\n- [A](#a)\n- [B](#b)\nUse `dialog` for modals.\n'
+    expect(L.extractEssentials(overview, 'd')).toEqual(['Use `dialog` for modals.'])
+    const directives = '- **DO** [see here](#x)\n- **DO** a, see [§8](#8-grid-lanes).\n- **DO** b'
+    expect(L.extractEssentials(directives, 'd')).toEqual(['DO a, see [§8](#8-grid-lanes).', 'DO b'])
   })
   it('truncates any line to 240 chars', () => {
     expect(L.extractEssentials(`- **DO** ${'x'.repeat(400)}\n- **DO** y`, 'd')[0].length).toBeLessThanOrEqual(240)
