@@ -24,6 +24,7 @@ These run on your files. Say: *"Check src/Settings.tsx against our design system
 | `missing-loading-state` | warn | document | A data source has no loading branch. |
 | `monotonous-spacing` | info | aggregate | Every element uses the same padding. Spacing carries no rhythm. |
 | `nested-card` | warn | node | A bordered, rounded container sits directly inside another one. |
+| `platform-replaces-library` | warn | document | A library is imported for something the web platform now does natively. |
 | `radius-off-scale` | warn | node | Border radius {value} is not on the project radius scale. |
 | `space-off-scale` | error | node | Padding {value} is not on the project spacing scale. |
 | `text-contrast` | error | relation | Text contrast is below the 4.5:1 WCAG 2.1 AA minimum. |
