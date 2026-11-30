@@ -541,7 +541,10 @@ Expand one finding or rule from the most recent `verify` run.
 }
 ```
 
-For a platform rule the response also has `guide`, the same id the finding carries.
+When `id` names a finding, `fix` and `guide` are the ones that finding carries, falling
+back to the rule's: a platform finding's fix and guide are specific to what it found
+(`platform-replaces-library` names the guide for the library it matched). Given a rule id
+instead, they are the rule's own, and each key is omitted when there is none.
 
 `explain` exists so `verify` can stay lean. `verify` runs many times per session, so it
 returns compact findings; depth is fetched only when needed.

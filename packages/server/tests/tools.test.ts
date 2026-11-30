@@ -137,6 +137,26 @@ describe('explain', () => {
     expect(e.guide).toBe('dialog')
   })
 
+  it("carries the finding's own guide and fix for a platform finding", async () => {
+    await writeFile(join(dir, 'src/Modal.tsx'),
+      "import Modal from 'react-modal'\nexport default () => <Modal isOpen>x</Modal>")
+    const run = await verify(dir, ['src/Modal.tsx'])
+    const hit = run.findings.find(f => f.rule === 'platform-replaces-library')!
+    expect(hit.guide).toBe('dialog')
+    const e = await explain(hit.id, run)
+    expect(e.rule).toBe('platform-replaces-library')
+    expect(e.guide).toBe('dialog')
+    expect(e.fix).toBe(hit.fix)
+    expect(e.fix).toContain('Read platform guide `dialog` before changing it.')
+  })
+
+  it('omits fix and guide when neither the finding nor the rule has one', async () => {
+    const e = await explain('platform-replaces-library', null)
+    expect(e.found).toBe(true)
+    expect('fix' in e).toBe(false)
+    expect('guide' in e).toBe(false)
+  })
+
   it('returns a not-found result for an unknown id rather than throwing', async () => {
     expect((await explain('f999', null)).found).toBe(false)
   })

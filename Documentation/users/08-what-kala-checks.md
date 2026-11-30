@@ -106,7 +106,9 @@ job, a body scroll lock written by hand, Escape-to-close wired in script, a libr
 for something the browser now does, a switch made from a checkbox and `role="switch"`, a
 password field with no `autocomplete`. They are all `warn`. Each finding carries a `guide`: an
 id for `platform_guide`, which says what to build instead and when keeping the old pattern is
-fine. Accessible UI libraries (Radix, Headless UI, React Aria, MUI, Chakra, Mantine, Ark UI)
+fine. The autofill, switch and progress rules read attribute values, so they also catch your
+own components (`<Input type="password" />`), unless a spread could supply the attribute.
+Accessible UI libraries (Radix, Headless UI, React Aria, MUI, Chakra, Mantine, Ark UI)
 are never flagged. There is no inline waiver. If you keep a flagged pattern on purpose, say so
 in your summary. `critique` groups these under "Modern platform".
 

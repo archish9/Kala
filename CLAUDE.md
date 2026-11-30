@@ -66,7 +66,7 @@ gitignored, upstream copies only — not our source):
 
 | Project | License | What was taken |
 |---|---|---|
-| impeccable | Apache-2.0 | Detector heuristics/thresholds for 5 rules; inline-waiver design |
+| impeccable | Apache-2.0 | Detector heuristics/thresholds for 5 rules; inline-waiver design (harvested design note only — kala has no waiver mechanism today) |
 | ui-ux-pro-max-skill | MIT | Surface/guidance material; the persisted-design-system pattern; 350 rows (`styles.csv`/`colors.csv`/`typography.csv`) reshaped into `packages/packs/catalog/` — see `docs/superpowers/specs/2026-08-14-catalog-search-infra-design.md` |
 | Modern Web Guidance (GoogleChrome) | Apache-2.0 | 169 UI-category guides vendored into `packages/packs/platform/`, macro-resolved, cross-references rewritten to `platform_guide`, each file carrying a modification notice; `map.json` is ours |
 | design-motion-principles | MIT | The frequency gate + the motion guidance in the `animate` guide |

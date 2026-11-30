@@ -177,7 +177,7 @@ type IRDoc = {
   dataSources: DataSource[] // fetch / useQuery / load
   branches?: Branch[]       // conditionals and loops, with inferred meaning
   script: { styleWrites: StyleWrite[]; listeners: Listener[] }
-  degraded?: string[]       // script analysis gave up for part of the file
+  degraded?: Degraded[]     // { code, detail, impact }: script analysis gave up for part of the file
 }
 
 type IRNode = {
@@ -189,9 +189,9 @@ type IRNode = {
   style: StyleFacts
   text: string | null
   branch: string | null     // which conditional path renders this
-  attrs: Record<string, Fact<string>>   // HTML-spelled: class, role, autocomplete, ...
+  attrs: Record<string, Fact<AttrValue>> // AttrValue = string | true; HTML-spelled: class, role, ...
   attrsOpen: boolean        // true when spreads or dynamic keys hide some attributes
-  handlers: Handler[]       // { event, keys, calls, reads, writes, resolved }
+  handlers: HandlerFact[]   // { event, keys, calls, reads, writes, resolved }
   loc: { line: number; col: number }
 }
 ```

@@ -202,11 +202,12 @@ operators: eq  gte  lte  in  allIn  anyIn  not  and  or
 past an `unknown` would hide it.
 
 The IR carries more than style facts. A node selector can use `attr`, which matches an HTML-spelled
-attribute (`{ "attr": { "role": "switch" } }`). Predicates also see, per node, `attrs`,
+attribute by name: `{ "attr": "role" }` selects nodes where `role` is present (known or
+unknown); the value test belongs in the predicate. Predicates also see, per node, `attrs`,
 `attrsOpen` (true when the attribute set is not fully known), and `handlers`
 (`{ event, keys, calls, reads, writes, resolved }`), and per document `imports`,
-`script.styleWrites` and `script.listeners`. Attribute and handler values are Facts, so the
-`unknown` contract applies to them. There are no builtins for handler or key logic; write that
+`script.styleWrites` and `script.listeners`. Attribute values are Facts, so the `unknown`
+contract applies to them; a handler that could not be followed has `resolved: false`. There are no builtins for handler or key logic; write that
 in a predicate.
 
 If more than roughly 15% of rules need the code escape hatch, the language is wrong and
