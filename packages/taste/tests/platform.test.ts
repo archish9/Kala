@@ -58,6 +58,13 @@ describe('platform', () => {
     expect((await readPlatformGuide('DIALOG', data!))!.id).toBe('dialog')
     expect(await readPlatformGuide('nope', data!)).toBeNull()
   })
+  it('readPlatformGuide rejects (not null) when a known guide file cannot be read', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'plat-'))
+    for (const f of ['index.json', 'SNAPSHOT.json']) await copyFile(join(PLATFORM_DIR, f), join(dir, f))
+    const { data: bare } = await loadPlatform(dir)
+    await expect(readPlatformGuide('dialog', bare!)).rejects.toThrow(/dialog/)
+    expect(await readPlatformGuide('nope', bare!)).toBeNull()
+  })
   it('maps every surface and every guide action', async () => {
     const { surfaces } = await loadSurfaces(SURFACES_DIR)
     expect(Object.keys(data!.map.surfaces).sort()).toEqual(surfaces.map(s => s.id).sort())

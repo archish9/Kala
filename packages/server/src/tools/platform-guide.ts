@@ -12,6 +12,8 @@ export type PlatformGuideResult = {
   degraded: Degraded[]
 }
 
+const MAX_IDS = 3
+
 export const platformGuide = async (
   args: { query?: string; id?: string },
   platformDir: string = PLATFORM_DIR
@@ -25,7 +27,9 @@ export const platformGuide = async (
   if (!data) return result
   result.source = PLATFORM_SOURCE(data.snapshot.version)
 
-  const ids = (args.id ?? '').split(',').map(s => s.trim()).filter(Boolean)
+  const ids = [...new Set(
+    (args.id ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
+  )]
   const query = args.query?.trim() ?? ''
   if (ids.length === 0 && query === '') {
     degraded.push({
@@ -38,8 +42,28 @@ export const platformGuide = async (
 
   if (query !== '') result.results = searchPlatform(query, data)
 
+  if (ids.length > MAX_IDS) {
+    const rest = ids.splice(MAX_IDS)
+    degraded.push({
+      code: 'PLATFORM_GUIDE_LIMIT',
+      detail: `platform_guide returns at most ${MAX_IDS} guides per call; not returned: ` +
+        `${rest.join(', ')}.`,
+      impact: 'ask for those ids in another call'
+    })
+  }
+
   for (const id of ids) {
-    const guide = await readPlatformGuide(id, data)
+    let guide: Awaited<ReturnType<typeof readPlatformGuide>>
+    try {
+      guide = await readPlatformGuide(id, data)
+    } catch (err) {
+      degraded.push({
+        code: 'PLATFORM_GUIDE_UNREADABLE',
+        detail: (err as Error).message,
+        impact: 'that guide was not returned'
+      })
+      continue
+    }
     if (guide) {
       result.guides.push(guide)
       continue

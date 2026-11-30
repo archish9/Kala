@@ -86,7 +86,7 @@ server.tool(
     query: z.string().optional()
       .describe('2–5 word description of one UI component or platform capability, e.g. "light dismiss dialog"'),
     id: z.string().optional()
-      .describe('One guide id, or several separated by commas, from a previous result')
+      .describe('One guide id, or up to 3 separated by commas, from a previous result')
   },
   async ({ query, id }) => {
     const args: { query?: string; id?: string } = {}

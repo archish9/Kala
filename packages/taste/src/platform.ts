@@ -206,17 +206,22 @@ export const platformSection = (
   }
 }
 
+/**
+ * Full text of one guide. Null when no guide has that id; rejects when the id
+ * is known but its file cannot be read, so callers can tell the two apart.
+ */
 export const readPlatformGuide = async (
   id: string, data: PlatformData
 ): Promise<{ id: string; text: string; related: string[] } | null> => {
   const want = id.toLowerCase()
   const g = data.guides.find(x => x.id.toLowerCase() === want)
   if (!g) return null
+  const path = join(data.dir, g.path)
   let text: string
   try {
-    text = await readFile(join(data.dir, g.path), 'utf8')
-  } catch {
-    return null
+    text = await readFile(path, 'utf8')
+  } catch (err) {
+    throw new Error(`platform guide "${g.id}" is indexed but ${path} could not be read: ${(err as Error).message}`)
   }
   const nl = text.indexOf('\n')
   const first = nl === -1 ? text : text.slice(0, nl)
