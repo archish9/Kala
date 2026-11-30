@@ -22,6 +22,13 @@ describe('attribution', () => {
     expect(notice).toMatch(/modified/i)
   })
 
+  it('NOTICE and provenance doc credit the legacy-scan rules', async () => {
+    const notice = await readFile(join(ROOT, 'NOTICE'), 'utf8')
+    expect(notice).toMatch(/legacy-scan/)
+    const doc = await readFile(join(ROOT, 'Documentation', 'contributors', '07-provenance.md'), 'utf8')
+    expect(doc).toMatch(/legacy-scan/)
+  })
+
   it('NOTICE disclaims trademark use', async () => {
     const n = await readFile(join(ROOT, 'NOTICE'), 'utf8')
     expect(n).toMatch(/trademark/i)

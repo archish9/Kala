@@ -14,6 +14,7 @@ fields of each rule JSON under `packages/packs/rules/`.
 | `packs/catalog/palettes.json` | ui-ux-pro-max `colors.csv` (192 rows) | MIT | Reduced from literal hex sets to `neutralHue`/`chromaCeiling`/`defaultAccent` parameter presets (`packages/taste/scripts/build-catalog-palettes.mjs`) so kala's WCAG contrast solver (`composeSystem`) still runs on every pick |
 | `packs/catalog/typography.json` | ui-ux-pro-max `typography.csv` (74 rows) | MIT | Reshaped into kala's schema (`packages/taste/scripts/build-catalog-typography.mjs`) |
 | `packs/platform/` | [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) (GoogleChrome) | Apache-2.0 | Guide text vendored, macro-resolved, filtered to UI categories, cross-guide references rewritten to `platform_guide` (each file carries a modification notice); `essentials` is a mechanical extract; `map.json` is kala-authored |
+| `rules/platform/` attribute rules (`role-switch-checkbox`, `aria-progressbar`, `password-autocomplete`, `payment-autocomplete`, `address-autocomplete`, `ime-unsafe-enter`, `bootstrap-scrollspy`) | Modern Web Guidance `legacy-scan` rules | Apache-2.0 | Detection re-expressed as predicates over the IR (no ts-morph/linkedom code); token lists copied as data into `rules/predicates/lib/mwg-tokens.mjs`, each citing its upstream file; `ime-unsafe-enter` narrowed to `<textarea>` |
 
 ## Deliberately not carried over
 

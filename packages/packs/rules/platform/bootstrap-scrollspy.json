@@ -1,0 +1,15 @@
+{
+  "id": "bootstrap-scrollspy",
+  "kind": "node",
+  "severity": "info",
+  "select": {},
+  "predicate": "bootstrap-scrollspy",
+  "guide": "scrollspy",
+  "message": "Bootstrap scrollspy tracks the active section with script.",
+  "source": "modern-web-guidance legacy-scan scrollspy",
+  "modified": true,
+  "fixtures": {
+    "pass": "../fixtures/bootstrap-scrollspy-pass.tsx",
+    "fail": "../fixtures/bootstrap-scrollspy-fail.tsx"
+  }
+}

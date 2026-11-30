@@ -1,0 +1,17 @@
+{
+  "id": "role-switch-checkbox",
+  "kind": "node",
+  "severity": "info",
+  "select": {
+    "name": "input"
+  },
+  "predicate": "role-switch-checkbox",
+  "guide": "switch",
+  "message": "A checkbox uses role=\"switch\" instead of the native switch attribute.",
+  "source": "modern-web-guidance legacy-scan switch",
+  "modified": true,
+  "fixtures": {
+    "pass": "../fixtures/role-switch-checkbox-pass.tsx",
+    "fail": "../fixtures/role-switch-checkbox-fail.tsx"
+  }
+}

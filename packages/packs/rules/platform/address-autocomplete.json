@@ -1,0 +1,15 @@
+{
+  "id": "address-autocomplete",
+  "kind": "node",
+  "severity": "warn",
+  "select": {},
+  "predicate": "address-autocomplete",
+  "guide": "autofill-address-form",
+  "message": "An address field in a form has no autocomplete token.",
+  "source": "modern-web-guidance legacy-scan autofill-address-form",
+  "modified": true,
+  "fixtures": {
+    "pass": "../fixtures/address-autocomplete-pass.tsx",
+    "fail": "../fixtures/address-autocomplete-fail.tsx"
+  }
+}

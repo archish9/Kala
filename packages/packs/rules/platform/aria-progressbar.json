@@ -1,0 +1,17 @@
+{
+  "id": "aria-progressbar",
+  "kind": "node",
+  "severity": "info",
+  "select": {
+    "attr": "role"
+  },
+  "predicate": "aria-progressbar",
+  "guide": "progress",
+  "message": "A determinate progress bar is built from role=\"progressbar\".",
+  "source": "modern-web-guidance legacy-scan progress",
+  "modified": true,
+  "fixtures": {
+    "pass": "../fixtures/aria-progressbar-pass.tsx",
+    "fail": "../fixtures/aria-progressbar-fail.tsx"
+  }
+}

@@ -11,7 +11,13 @@ export const knownAttr = (node, name) => {
   return a.value === true ? 'true' : String(a.value).trim().toLowerCase()
 }
 
-export const hasRole = (node, ...wanted) => {
+/** 'absent' | 'known' | 'unknown' — unlike knownAttr, tells a missing attribute from a bound one. */
+export const attrState = (node, name) => {
+  const a = Object.hasOwn(node.attrs, name) ? node.attrs[name] : undefined
+  return !a || a.state === 'absent' ? 'absent' : a.state === 'known' ? 'known' : 'unknown'
+}
+
+export const hasRole =(node, ...wanted) => {
   const role = knownAttr(node, 'role')
   return !!role && role.split(/\s+/).some(r => wanted.includes(r))
 }

@@ -49,7 +49,14 @@ export const SECTION_FOR: Record<string, string> = {
   'manual-escape-close': 'Modern platform',
   'dialog-backdrop-click': 'Modern platform',
   'imperative-dialog-control': 'Modern platform',
-  'hand-made-tooltip': 'Modern platform'
+  'hand-made-tooltip': 'Modern platform',
+  'role-switch-checkbox': 'Modern platform',
+  'aria-progressbar': 'Modern platform',
+  'password-autocomplete': 'Modern platform',
+  'payment-autocomplete': 'Modern platform',
+  'address-autocomplete': 'Modern platform',
+  'ime-unsafe-enter': 'Modern platform',
+  'bootstrap-scrollspy': 'Modern platform'
 }
 
 const OTHER = 'Other'

@@ -53,6 +53,16 @@ What changed from upstream:
 - `essentials` in tool responses is a mechanical extract of each guide's key lines.
 - `map.json`, which links surfaces and actions to guide ids, is written by kala.
 
+The project's `legacy-scan` rules (`src/legacy-scan/rules/`) also seeded seven detection
+rules: `role-switch-checkbox`, `aria-progressbar`, `password-autocomplete`,
+`payment-autocomplete`, `address-autocomplete`, `ime-unsafe-enter` and
+`bootstrap-scrollspy`. Upstream matches source text with ts-morph and linkedom; kala
+re-expressed each as a predicate over the IR, so no upstream code is copied. The token
+and regex lists in `rules/predicates/lib/mwg-tokens.mjs` are copied as data, each under
+a header naming its upstream file. Every such rule carries `source` and `modified: true`.
+`ime-unsafe-enter` is narrower than upstream: it fires only on a `<textarea>` keydown
+handler.
+
 The upstream `LICENSE` ships beside the guides, and `NOTICE` states the modification and
 that kala is not affiliated with or endorsed by Google. Refresh steps:
 [Refresh the platform guidance](03-extending.md#refresh-the-platform-guidance).
