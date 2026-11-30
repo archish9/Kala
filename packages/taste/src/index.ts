@@ -26,4 +26,9 @@ export {
   loadGuides, GUIDE_ACTIONS, TOKEN_GROUPS,
   type GuideDef, type GuideAction, type TokenGroup
 } from './guides.js'
+export {
+  loadPlatform, searchPlatform, platformSection, readPlatformGuide, PLATFORM_SOURCE,
+  type PlatformIndexEntry, type PlatformSnapshot, type PlatformData,
+  type PlatformHit, type PlatformSection
+} from './platform.js'
 export * from './types.js'
