@@ -30,6 +30,14 @@ describe('attr selector and guide propagation', () => {
     expect(r.findings[0]!.guide).toBe('dialog')
   })
 
+  it('does not match inherited object names like constructor', () => {
+    const rule: RuleDef = {
+      ...base, id: 'r0', kind: 'node',
+      select: { attr: 'constructor' }, assert: { eq: [1, 2] }
+    }
+    expect(runRules([doc()], [rule], {}).findings).toHaveLength(0)
+  })
+
   it('stamps the rule guide on a document hit without one', () => {
     const rule: RuleDef = {
       ...base, id: 'r2', kind: 'document', guide: 'dialog',

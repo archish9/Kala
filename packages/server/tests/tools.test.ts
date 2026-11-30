@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,12 +6,16 @@ import { systemStatus } from '../src/tools/system-status.js'
 import { verify } from '../src/tools/verify.js'
 import { explain } from '../src/tools/explain.js'
 
+// The synthetic guided rule is injected only while `inject.on` is set (explain test).
+const inject = vi.hoisted(() => ({ on: false }))
+
 vi.mock('../src/context.js', async importOriginal => {
   const orig = await importOriginal<typeof import('../src/context.js')>()
   return {
     ...orig,
     getPack: async () => {
       const pack = await orig.getPack()
+      if (!inject.on) return pack
       return {
         ...pack,
         rules: [...pack.rules, {
@@ -25,6 +29,8 @@ vi.mock('../src/context.js', async importOriginal => {
 })
 
 let dir: string
+
+afterEach(() => { inject.on = false })
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'proj-'))
@@ -114,6 +120,7 @@ describe('explain', () => {
   })
 
   it('returns the guide id for a rule that has one', async () => {
+    inject.on = true
     const e = await explain('test-guided-rule', null)
     expect(e.found).toBe(true)
     expect(e.guide).toBe('dialog')

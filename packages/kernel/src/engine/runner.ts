@@ -72,6 +72,7 @@ export const selectNodes = (doc: IRDoc, sel: Selector): IRNode[] =>
     if (sel.name && n.name !== sel.name) return false
     if (sel.kind && n.kind !== sel.kind) return false
     if (sel.attr) {
+      if (!Object.hasOwn(n.attrs, sel.attr)) return false
       const a = n.attrs[sel.attr]
       if (!a || a.state === 'absent') return false
     }
