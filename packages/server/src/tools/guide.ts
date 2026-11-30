@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
-import { loadGuides, loadSystems, GUIDE_ACTIONS } from '@kala/taste'
-import type { TokenGroup } from '@kala/taste'
-import { GUIDES_DIR, SYSTEMS_DIR } from '@kala/packs'
+import { loadGuides, loadSystems, loadPlatform, platformSection, GUIDE_ACTIONS } from '@kala/taste'
+import type { TokenGroup, PlatformSection } from '@kala/taste'
+import { GUIDES_DIR, SYSTEMS_DIR, PLATFORM_DIR } from '@kala/packs'
 import { deriveLock } from '@kala/kernel/lock/derive.js'
 import type { Lock } from '@kala/kernel/lock/types.js'
 import type { Degraded } from '@kala/kernel/engine/rule-types.js'
@@ -15,6 +15,7 @@ export type GuideResult = {
   signature: string[]
   banned: string[]
   available: Partial<Record<TokenGroup, unknown>>
+  platform: PlatformSection | null
   degraded: Degraded[]
 }
 
@@ -34,7 +35,7 @@ const tokensFor = (
 }
 
 export const guide = async (
-  dir: string, action: string, target?: string
+  dir: string, action: string, target?: string, platformDir: string = PLATFORM_DIR
 ): Promise<GuideResult> => {
   const root = resolve(dir)
   const degraded: Degraded[] = []
@@ -52,6 +53,13 @@ export const guide = async (
       impact: 'no guidance returned'
     })
   }
+
+  const { data: platformData, degraded: platformDegraded } = await loadPlatform(platformDir)
+  degraded.push(...platformDegraded)
+  const platformIds = platformData?.map.actions[match?.id ?? ''] ?? []
+  const platform = platformData && platformIds.length > 0
+    ? platformSection(platformIds, platformData)
+    : null
 
   const { lock, degraded: lockDegraded } = await deriveLock(root)
   degraded.push(...lockDegraded)
@@ -76,6 +84,7 @@ export const guide = async (
     signature,
     banned,
     available: match && lock ? tokensFor(match.usesTokens, lock) : {},
+    platform,
     degraded
   }
 }

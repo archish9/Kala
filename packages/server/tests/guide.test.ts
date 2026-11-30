@@ -76,4 +76,15 @@ describe('guide', () => {
     await guide(dir, 'bolder')
     expect(await readdir(dir)).toEqual([])
   })
+
+  it('attaches platform guidance to an action', async () => {
+    const r = await guide(dir, 'animate')
+    expect(r.platform!.guides.map(g => g.id)).toContain('animate-element-entry-exit')
+  })
+
+  it('degrades with PLATFORM_MISSING when the snapshot is absent', async () => {
+    const r = await guide(dir, 'animate', undefined, join(dir, 'missing'))
+    expect(r.platform).toBeNull()
+    expect(r.degraded.map(d => d.code)).toContain('PLATFORM_MISSING')
+  })
 })

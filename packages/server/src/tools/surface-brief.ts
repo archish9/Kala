@@ -1,7 +1,9 @@
 import { resolve } from 'node:path'
-import { loadSurfaces, matchSurface, loadSystems } from '@kala/taste'
-import type { RequiredState } from '@kala/taste'
-import { SURFACES_DIR, SYSTEMS_DIR } from '@kala/packs'
+import {
+  loadSurfaces, matchSurface, loadSystems, loadPlatform, platformSection, searchPlatform
+} from '@kala/taste'
+import type { RequiredState, PlatformSection } from '@kala/taste'
+import { SURFACES_DIR, SYSTEMS_DIR, PLATFORM_DIR } from '@kala/packs'
 import { deriveLock } from '@kala/kernel/lock/derive.js'
 import type { Degraded } from '@kala/kernel/engine/rule-types.js'
 
@@ -14,11 +16,12 @@ export type SurfaceBriefResult = {
   primaryAction: string | null
   system: { id: string; signature: string[]; banned: string[] } | null
   tokens: { space: number[]; typeSteps: number[]; components: string[] } | null
+  platform: PlatformSection | null
   degraded: Degraded[]
 }
 
 export const surfaceBrief = async (
-  dir: string, surface: string
+  dir: string, surface: string, platformDir: string = PLATFORM_DIR
 ): Promise<SurfaceBriefResult> => {
   const root = resolve(dir)
   const degraded: Degraded[] = []
@@ -34,6 +37,16 @@ export const surfaceBrief = async (
         surfaces.map(s => s.id).join(', ') + '.',
       impact: 'no surface requirements returned'
     })
+  }
+
+  const { data: platformData, degraded: platformDegraded } = await loadPlatform(platformDir)
+  degraded.push(...platformDegraded)
+  let platform: PlatformSection | null = null
+  if (platformData) {
+    const ids = match
+      ? platformData.map.surfaces[match.id] ?? []
+      : searchPlatform(surface, platformData).map(h => h.id)
+    if (ids.length > 0) platform = platformSection(ids, platformData)
   }
 
   // Ground the brief in this project rather than returning generic prose.
@@ -70,6 +83,7 @@ export const surfaceBrief = async (
     primaryAction: match?.primaryAction ?? null,
     system,
     tokens,
+    platform,
     degraded
   }
 }

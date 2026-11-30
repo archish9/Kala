@@ -59,4 +59,40 @@ describe('surface_brief', () => {
     await surfaceBrief(dir, 'settings')
     expect(await readdir(dir)).toEqual([])
   })
+
+  it('attaches platform guidance to a known surface', async () => {
+    const r = await surfaceBrief(dir, 'settings')
+    expect(r.platform!.guides.map(g => g.id)).toContain('dialog')
+    expect(r.platform!.source).toContain('Modern Web Guidance')
+  })
+
+  it('keeps resolving route paths to their surface (no search fallthrough)', async () => {
+    const r = await surfaceBrief(dir, 'src/app/settings/page.tsx')
+    expect(r.surface).toBe('settings')
+    expect(r.degraded.map(d => d.code)).not.toContain('SURFACE_UNKNOWN')
+  })
+
+  it('falls through to platform search for a component request', async () => {
+    const r = await surfaceBrief(dir, 'delete confirmation modal')
+    expect(r.surface).toBeNull()
+    expect(r.degraded.map(d => d.code)).toContain('SURFACE_UNKNOWN')
+    expect(r.platform!.guides.map(g => g.id)).toContain('dialog')
+  })
+
+  it('returns platform: null for nonsense', async () => {
+    expect((await surfaceBrief(dir, 'wormhole')).platform).toBeNull()
+  })
+
+  it.each(['settings', 'auth', 'form', 'list', 'dashboard', 'landing'])(
+    '%s brief stays <= 12000 bytes', async s => {
+      const n = JSON.stringify(await surfaceBrief(dir, s)).length
+      console.log(`brief-size ${s} ${n}`)
+      expect(n).toBeLessThanOrEqual(12000)
+    })
+
+  it('degrades with PLATFORM_MISSING when the snapshot is absent', async () => {
+    const r = await surfaceBrief(dir, 'settings', join(dir, 'missing'))
+    expect(r.platform).toBeNull()
+    expect(r.degraded.map(d => d.code)).toContain('PLATFORM_MISSING')
+  })
 })

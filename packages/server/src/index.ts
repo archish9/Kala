@@ -55,7 +55,7 @@ server.tool(
 
 server.tool(
   'surface_brief',
-  'Get the requirements for a screen before building it: which real-world states it must handle, what it must do, what to avoid, and the project design constraints it must work within. Call this before writing a new surface. Read-only.',
+  'Get the requirements for a screen before building it: which real-world states it must handle, what it must do, what to avoid, and the project design constraints it must work within. Includes the modern web-platform mechanism to use (native elements and APIs) for this screen. Call this before writing a new surface. Read-only.',
   {
     dir: z.string().describe('Absolute path to the project root'),
     surface: z.string()
@@ -66,7 +66,7 @@ server.tool(
 
 server.tool(
   'guide',
-  'Get a playbook for a design action — bolder, quieter, distill, harden, animate, typeset, layout, colorize, delight, clarify, adapt, optimize, or onboard — grounded in this project design system rather than generic advice. Read-only.',
+  'Get a playbook for a design action — bolder, quieter, distill, harden, animate, typeset, layout, colorize, delight, clarify, adapt, optimize, or onboard — grounded in this project design system rather than generic advice. Includes the modern web-platform mechanism to use (native elements and APIs) for this action. Read-only.',
   {
     dir: z.string().describe('Absolute path to the project root'),
     action: z.enum([
