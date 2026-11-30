@@ -33,6 +33,12 @@ importers:
 
   packages/extractors/core:
     dependencies:
+      '@babel/parser':
+        specifier: ^7.25.0
+        version: 7.29.8
+      '@babel/traverse':
+        specifier: ^7.25.0
+        version: 7.29.8
       '@kala/kernel':
         specifier: workspace:*
         version: link:../../kernel
@@ -43,6 +49,9 @@ importers:
         specifier: ^8.4.0
         version: 8.5.26
     devDependencies:
+      '@types/babel__traverse':
+        specifier: ^7.20.0
+        version: 7.28.0
       '@types/culori':
         specifier: ^4.0.0
         version: 4.0.1

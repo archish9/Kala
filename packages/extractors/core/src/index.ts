@@ -9,3 +9,6 @@ export {
   matchSelector, rulesFor, type ElementKey, type SelectorMatch
 } from './selectors.js'
 export { mergeFacts } from './merge.js'
+export {
+  analyzeScript, emptyScriptContext, type ScriptContext
+} from './script.js'
