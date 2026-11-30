@@ -40,7 +40,7 @@ describe('the /kala subagent allowlist', () => {
   it('lists every registered tool under both naming schemes in the hand-copied agent', async () => {
     const tools = await registeredTools()
     const allowed = new Set(await agentAllowlist(MANUAL_AGENT))
-    expect(tools.length).toBe(8)
+    expect(tools.length).toBe(9)
     for (const tool of tools) {
       expect(allowed).toContain(`mcp__plugin_kala_kala__${tool}`)
       expect(allowed).toContain(`mcp__kala__${tool}`)

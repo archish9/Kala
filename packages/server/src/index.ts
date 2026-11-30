@@ -10,6 +10,7 @@ import { inspect } from './tools/inspect.js'
 import { critique } from './tools/critique.js'
 import { surfaceBrief } from './tools/surface-brief.js'
 import { guide } from './tools/guide.js'
+import { platformGuide } from './tools/platform-guide.js'
 import { SERVER_VERSION } from './version.js'
 import type { VerifyResult } from '@kala/kernel/engine/rule-types.js'
 
@@ -76,6 +77,23 @@ server.tool(
     target: z.string().optional().describe('Optional file or surface the action applies to')
   },
   async ({ dir, action, target }) => asText(await guide(dir, action, target))
+)
+
+server.tool(
+  'platform_guide',
+  'Look up modern web-platform guidance (native HTML elements, CSS and browser APIs, fallbacks) for one UI component or capability before building it. Pass query to search, or id to read a guide in full. Read-only; works offline.',
+  {
+    query: z.string().optional()
+      .describe('2–5 word description of one UI component or platform capability, e.g. "light dismiss dialog"'),
+    id: z.string().optional()
+      .describe('One guide id, or several separated by commas, from a previous result')
+  },
+  async ({ query, id }) => {
+    const args: { query?: string; id?: string } = {}
+    if (query !== undefined) args.query = query
+    if (id !== undefined) args.id = id
+    return asText(await platformGuide(args))
+  }
 )
 
 server.tool(

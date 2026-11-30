@@ -31,6 +31,16 @@ Call `surface_brief` with the screen name or its route path.
 - `requirements` and `antiPatterns` are the brief. Satisfy the first, avoid the
   second.
 - `system.signature` describes how this project does things. Follow it.
+- Follow `platform` the same way as `requirements`: build with the native
+  elements and APIs it names.
+
+## Before building an interactive component
+
+For a modal, menu, dropdown, tooltip, popover, select, tabs, accordion,
+carousel, toast, drawer, table, form field, toggle, or slider, call
+`platform_guide` with a 2-5 word `query` naming the component. Then call it
+again with the `id`s you will actually build from to read them in full. Split
+compound needs into separate queries.
 
 ## When changing the character of a design
 
@@ -39,6 +49,23 @@ layout, colorize, delight, clarify, adapt, optimize, onboard.
 
 The response is grounded in this project: `available` holds the real scales to
 work within, and `banned` lists what this system does not do.
+
+## Precedence
+
+Modern Web Guidance (MWG) decides mechanism; kala decides values; kala's bans win.
+
+Literal colours, sizes and durations in guide code samples are illustrative;
+replace them with this project's tokens.
+
+## Adapting guides to your framework
+
+- Spread or cast newly shipped HTML attributes (`popover`, `commandfor`,
+  `command`, `closedby`, `interestfor`) instead of dropping them for type
+  errors.
+- Call `showModal()` via refs.
+- Generate per-instance ids (`useId()`) for anchors.
+- Keep `:root` and `@starting-style` unscoped.
+- Guard `window` and `HTMLElement` in SSR.
 
 ## After writing any UI
 
@@ -68,4 +95,6 @@ outside the project.
 
 - Never introduce a color, size, or spacing value that is not in `system_status`.
 - Do not add a value to the config purely to silence a finding without saying so.
+- Never hand-roll what a platform guide says the platform provides (focus
+  traps, `Esc` handlers, scroll locks, custom overlays).
 - `verify` is read-only and cheap. Call it after every UI change.

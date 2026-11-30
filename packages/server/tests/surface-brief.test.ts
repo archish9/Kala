@@ -86,7 +86,6 @@ describe('surface_brief', () => {
   it.each(['settings', 'auth', 'form', 'list', 'dashboard', 'landing'])(
     '%s brief stays <= 12000 bytes', async s => {
       const n = JSON.stringify(await surfaceBrief(dir, s)).length
-      console.log(`brief-size ${s} ${n}`)
       expect(n).toBeLessThanOrEqual(12000)
     })
 
