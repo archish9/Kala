@@ -138,7 +138,7 @@ shape for any other client:
 }
 ```
 
-Installed this way you get the eight tools but none of the surrounding material. Add the
+Installed this way you get the nine tools but none of the surrounding material. Add the
 [companion skill](#the-companion-skill) — without it an agent mid-task will not reliably
 remember to ask kala anything.
 
@@ -293,9 +293,9 @@ You do not need a client to check the server runs. This drives it over raw stdio
 } | npx -y kala-mcp
 ```
 
-You should see an `initialize` result followed by a `tools/list` result naming eight tools:
-`system_status`, `verify`, `explain`, `surface_brief`, `guide`, `inspect`, `critique`, and
-`system_bootstrap`. Running [from source](#from-source), substitute
+You should see an `initialize` result followed by a `tools/list` result naming nine tools:
+`system_status`, `verify`, `explain`, `surface_brief`, `guide`, `platform_guide`, `inspect`,
+`critique`, and `system_bootstrap`. Running [from source](#from-source), substitute
 `node packages/server/dist/src/index.js` for the last line.
 
 If that works, the server is fine and any remaining problem is client configuration — see

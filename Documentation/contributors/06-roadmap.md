@@ -24,7 +24,7 @@ its own.
 | 4a | Extraction: Vue, Svelte, and HTML extractors, shared CSS resolution, the equivalence suite | **Done** |
 | 4b | Browser: `inspect` and `critique` with a self-contained HTML report | **Done** |
 
-Current totals: **476 tests**, 8 tools, 13 source rules, 3 rendered checks, 12 curated
+Current totals: **476 tests**, 9 tools, 13 source rules, 3 rendered checks, 12 curated
 systems + a catalog fallback tier (84 styles / 192 palettes / 74 typography), 6 surfaces,
 13 playbooks, 4 frameworks.
 
@@ -68,6 +68,14 @@ leans on; this does not match the order the sub-projects were originally propose
 
 Every phase is built. What follows is work the spec anticipated but deliberately deferred.
 The post-spec roadmap above is separate work, tracked in the table just above instead.
+
+### Phase 2: port legacy-scan rules into `verify`
+
+The vendored Modern Web Guidance carries legacy-scan rules that spot outdated patterns in
+source. Porting them into `verify` needs attributes in the IR, which it does not carry yet.
+Until then the platform guides are advice only; nothing checks them. A later refresh of the
+guidance will also pick up guides that were unreleased or stubs in 1.0.2, and the mapped ids
+that were dropped for that reason can be restored in `map.json`.
 
 ### The looping CSS demo report
 

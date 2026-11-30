@@ -191,9 +191,23 @@ const actionsTable = table(
   ])
 )
 
+// Platform guidance: which Modern Web Guidance guides each surface and action points at.
+const platformMap = readJson(join(PACKS, 'platform', 'map.json'))
+const platformRows = (group) =>
+  Object.entries(group)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, ids]) => [`\`${key}\``, list(ids.map(i => `\`${i}\``))])
+
+const platformTable = [
+  table(['Surface', 'Platform guides'], platformRows(platformMap.surfaces)),
+  '',
+  table(['Action', 'Platform guides'], platformRows(platformMap.actions))
+].join('\n')
+
 writeRegions('07-surfaces-and-actions.md', {
   surfaces: surfacesTable,
-  actions: actionsTable
+  actions: actionsTable,
+  platform: platformTable
 })
 
 // ---------- 08-what-kala-checks.md ----------

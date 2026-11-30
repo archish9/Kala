@@ -10,6 +10,7 @@ Adding a **rule** or a **rendered check** is covered separately in
 - [Add a surface](#add-a-surface)
 - [Add a playbook](#add-a-playbook)
 - [Add a framework](#add-a-framework)
+- [Refresh the platform guidance](#refresh-the-platform-guidance)
 - [Add a tool](#add-a-tool)
 - [Regenerate the documentation](#regenerate-the-documentation)
 
@@ -127,6 +128,49 @@ maintenance tool for an occasional, deliberate data refresh, not a build step.
 If you update the CSVs, also update the row counts in
 [ATTRIBUTION.md](../../ATTRIBUTION.md) and in `catalog-data.test.ts`'s three `toHaveLength`
 assertions.
+
+---
+
+## Refresh the platform guidance
+
+`packages/packs/platform/` holds Google's Modern Web Guidance (Apache-2.0): the guide
+text under `guides/<category>/<id>.md`, plus `SNAPSHOT.json` (version and source kind),
+`index.json`, and `LICENSE`. The files are committed. Refresh them only when you want a
+newer upstream release. This is not part of `pnpm test` or CI.
+
+Get a built copy of the guides by one of two routes.
+
+**Route A, the npm release (preferred):**
+
+```bash
+npm pack modern-web-guidance@<exact version>
+mkdir <dir> && tar -xzf modern-web-guidance-<exact version>.tgz -C <dir>
+```
+
+**Route B, a source checkout:** build it with
+`node src/build/build-guides.ts --target=skills-cli --no-chunking`, and use the output
+folder.
+
+Then run the refresh script with the folder, the version, and the kind (`npm` for route A,
+`git` for route B):
+
+```bash
+node packages/packs/scripts/refresh-platform.mjs --from <dir> --version <v> --kind npm
+```
+
+The script keeps the UI categories, resolves macros, rewrites cross-guide references to
+`platform_guide`, adds a modification notice to each file, and rewrites `SNAPSHOT.json`
+and `index.json`. Its pure transforms live in `packages/packs/scripts/platform-lib.mjs`.
+
+**Exit code 1 means the output was not written as good.** The script fails if a guide
+still tells the agent to run or install Modern Web Guidance, if code fences are
+unbalanced, or if an id in `map.json` is missing from the new set. Fix the cause and run
+it again. The usual cause is a guide that was renamed or dropped upstream.
+
+**`map.json` is hand-maintained.** It maps each surface and each action to guide ids, and
+the refresh never edits it. After a refresh, update any ids the script reported, then run
+`node scripts/build-docs.mjs` so the table in
+[Surfaces and actions](../users/07-surfaces-and-actions.md#platform-guidance) follows.
 
 ---
 

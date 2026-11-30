@@ -18,7 +18,7 @@ Why the system is shaped this way, and the three decisions everything else follo
 
 ```
                  ┌──────────────┐
-   MCP client ──▶│    server    │  8 tools, extension registry
+   MCP client ──▶│    server    │  9 tools, extension registry
                  └──────┬───────┘
        ┌────────────┬───┴────────┬────────────┬───────────┐
        ▼            ▼            ▼            ▼           ▼

@@ -4,7 +4,7 @@
 > [What to say](03-prompts.md) for how to drive them in plain language. This reference is
 > for people scripting kala directly or debugging what an agent sent.
 
-All eight MCP tools: parameters, responses, worked examples, and failure behaviour.
+All nine MCP tools: parameters, responses, worked examples, and failure behaviour.
 
 | Tool | Purpose | Writes? |
 |---|---|---|
@@ -12,6 +12,7 @@ All eight MCP tools: parameters, responses, worked examples, and failure behavio
 | [`system_bootstrap`](#system_bootstrap) | Create one for a project that has none | **yes** |
 | [`surface_brief`](#surface_brief) | Requirements before building a screen | no |
 | [`guide`](#guide) | A playbook for a design action, grounded in the project | no |
+| [`platform_guide`](#platform_guide) | Native browser guidance for a feature or component | no |
 | [`verify`](#verify) | Check code against the project's design system | no |
 | [`inspect`](#inspect) | Render a running page and report what only pixels reveal | no |
 | [`critique`](#critique) | Turn findings into a grouped review, optionally as HTML | no |
@@ -197,7 +198,25 @@ Get the requirements for a screen **before** building it.
 so what the brief asks for is what `verify` later checks. `requirements` and `antiPatterns`
 are judgement no rule can verify.
 
-An unknown surface degrades with `SURFACE_UNKNOWN` and lists the known ones.
+An unknown surface degrades with `SURFACE_UNKNOWN` and lists the known ones. It then also
+searches the platform guides for the name you gave, so `surface_brief` for `"modal"` still
+returns the `platform` field below.
+
+**`platform`** is `null` when the platform guidance is not installed. Otherwise:
+
+```json
+"platform": {
+  "guides": [
+    { "id": "dialog", "description": "Use the native dialog element…", "baseline": "widely available" }
+  ],
+  "essentials": [{ "guide": "dialog", "lines": ["Open with showModal() …"] }],
+  "source": { "name": "Modern Web Guidance", "version": "1.0.2" }
+}
+```
+
+`guides` are the guides mapped to this surface, `essentials` are the key lines pulled from
+each, and `source` says where they came from. Read a whole guide with
+[`platform_guide`](#platform_guide).
 
 The six surfaces and their aliases: [Surfaces and actions](07-surfaces-and-actions.md).
 
@@ -242,6 +261,50 @@ the tool returns this project's real values for exactly those groups — `animat
 only `motion`, `layout` returns only `space`. Two different projects asking for `bolder`
 get different answers. Prior tools returned identical prose to everyone; this one cannot,
 because it reads the lock.
+
+The response also carries the same `platform` field as `surface_brief`, holding the guides
+mapped to this action. It is `null` when the platform guidance is not installed.
+
+---
+
+## `platform_guide`
+
+Look up native browser guidance: which built-in feature to use for a component or behaviour,
+and how. The guides come from Google's Modern Web Guidance, vendored into the packs.
+
+**Parameters**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `query` | string | one of | Free text, such as `"modal dialog"` or `"table sorting"` |
+| `id` | string | one of | Exact guide id, such as `"dialog"`; returns the full text |
+
+`id` wins if both are given. With neither, the call degrades with `PLATFORM_ARGS_MISSING`.
+
+**Response**
+
+```json
+{
+  "results": [{ "id": "dialog", "description": "…", "baseline": "widely available" }],
+  "guides": [{ "id": "dialog", "text": "# Dialog\n…", "related": ["popover"] }],
+  "source": { "name": "Modern Web Guidance", "version": "1.0.2" },
+  "degraded": []
+}
+```
+
+`results` ranks the matches for a `query`. `guides` holds the full text of the guides you
+asked for, and `related` names other guide ids to read next.
+
+| Code | Meaning |
+|---|---|
+| `PLATFORM_MISSING` | The platform guidance is not installed |
+| `PLATFORM_ARGS_MISSING` | Neither `query` nor `id` was given |
+| `PLATFORM_GUIDE_UNKNOWN` | No guide has that `id` |
+| `PLATFORM_MAP_INVALID` | `map.json` points at a guide that does not exist |
+
+The guides are written in plain HTML, CSS, and JavaScript. Adapt them to your framework.
+Your design system still decides how things look; see
+[Platform guidance](07-surfaces-and-actions.md#platform-guidance).
 
 ---
 

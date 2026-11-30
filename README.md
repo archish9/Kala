@@ -86,8 +86,8 @@ More phrasings for every task: **[What to say](Documentation/users/03-prompts.md
 
 ## What ships today
 
-- **[8 MCP tools](Documentation/users/04-tools.md)** — `system_status`, `system_bootstrap`,
-  `surface_brief`, `guide`, `verify`, `inspect`, `critique`, `explain`
+- **[9 MCP tools](Documentation/users/04-tools.md)** — `system_status`, `system_bootstrap`,
+  `surface_brief`, `guide`, `platform_guide`, `verify`, `inspect`, `critique`, `explain`
 - **[13 source rules](Documentation/users/08-what-kala-checks.md)** across scale,
   consistency, accessibility, craft, and real-world states
 - **[3 rendered checks](Documentation/users/08-what-kala-checks.md#rendered-checks-3)** —
@@ -97,6 +97,8 @@ More phrasings for every task: **[What to say](Documentation/users/03-prompts.md
   **[catalog of 84 styles, 192 palettes, and 74 typography pairings](Documentation/users/05-catalog.md)**
   for briefs none of the 12 fit well
 - **[6 surface briefs and 13 action playbooks](Documentation/users/07-surfaces-and-actions.md)**
+- **Native-platform guidance** — 169 guides from Google's Modern Web Guidance (Apache-2.0),
+  vendored into the packs and surfaced through `surface_brief`, `guide`, and `platform_guide`
 - **4 framework extractors** proven equivalent by a dedicated test suite
 - **492 tests**, typechecked under `strict` and `exactOptionalPropertyTypes`
 - **No browser required** — the rendered pass is opt-in and degrades cleanly

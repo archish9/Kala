@@ -37,10 +37,12 @@ Call `surface_brief` with the screen name or its route path.
 ## Before building an interactive component
 
 For a modal, menu, dropdown, tooltip, popover, select, tabs, accordion,
-carousel, toast, drawer, table, form field, toggle, or slider, call
-`platform_guide` with a 2-5 word `query` naming the component. Then call it
-again with the `id`s you will actually build from to read them in full. Split
-compound needs into separate queries.
+carousel, toast, drawer, table, form field, toggle, or slider: if
+`surface_brief` already returned `platform` guides that cover the component,
+read those ids with `platform_guide { id }` instead of searching again.
+Otherwise call `platform_guide` with a 2-5 word `query` naming the component,
+then call it again with the `id`s you will actually build from to read them in
+full. Split compound needs into separate queries.
 
 ## When changing the character of a design
 
@@ -59,11 +61,16 @@ replace them with this project's tokens.
 
 ## Adapting guides to your framework
 
-- Spread or cast newly shipped HTML attributes (`popover`, `commandfor`,
-  `command`, `closedby`, `interestfor`) instead of dropping them for type
-  errors.
-- Call `showModal()` via refs.
-- Generate per-instance ids (`useId()`) for anchors.
+The guides are written in plain HTML, CSS, and JavaScript. Adapt them to React,
+Vue, Svelte, or plain HTML.
+
+- Keep newly shipped HTML attributes (`popover`, `commandfor`, `command`,
+  `closedby`, `interestfor`) instead of dropping them for type errors. In
+  React/TypeScript, spread or cast them.
+- Call `showModal()` on the element through a ref (a template ref in Vue, an
+  element binding in Svelte, `useRef` in React).
+- Give each instance its own id for anchors. In React, `useId()`; in Vue 3.5+,
+  `useId()`.
 - Keep `:root` and `@starting-style` unscoped.
 - Guard `window` and `HTMLElement` in SSR.
 

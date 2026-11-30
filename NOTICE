@@ -16,6 +16,14 @@ fields of the rule JSON under packages/packs/rules/.
 Apache License 2.0 Section 6 grants no trademark rights. This project is not
 affiliated with, endorsed by, or branded as Impeccable.
 
+This product includes material from Modern Web Guidance
+(https://github.com/GoogleChrome/modern-web-guidance), licensed under the Apache
+License, Version 2.0. See LICENSES/Apache-2.0.txt and packages/packs/platform/LICENSE.
+The guide files under packages/packs/platform/guides/ have been modified: macros were
+resolved, cross-guide references were rewritten to point at the platform_guide tool,
+and each file carries a modification notice. This project is not affiliated with or
+endorsed by Google or the Modern Web Guidance authors.
+
 This product also includes data and guidance derived from:
   - ui-ux-pro-max-skill (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), MIT
   - design-motion-principles (https://github.com/kylezantos/design-motion-principles), MIT

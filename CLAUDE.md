@@ -25,13 +25,17 @@ pnpm monorepo, packages depend downward:
   `systems/` (12 curated design systems, each a `motion`/`type`/`space`/`color`/`shape`
   token set), `surfaces/`, `catalog/` (84 styles / 192 palettes / 74 typography pairings —
   the fallback tier `system_bootstrap` falls through to below a 0.55 curated fit; see
-  `Documentation/users/06-design-systems.md`'s "catalog fallback tier" section).
+  `Documentation/users/06-design-systems.md`'s "catalog fallback tier" section),
+  `platform/` (vendored Modern Web Guidance: 169 guides, `SNAPSHOT.json`, hand-kept
+  `map.json` from surfaces/actions to guide ids; refresh with
+  `node packages/packs/scripts/refresh-platform.mjs --from <dir> --version <v> --kind npm|git`,
+  see `Documentation/contributors/03-extending.md`).
 - `packages/taste` — loads/validates/composes packs; token derivation and CSS/lock emit.
 - `packages/browser` — Playwright-backed `inspect` (pixel-level checks; opt-in Chromium).
 - `packages/report` — HTML report generation for `critique`.
-- `packages/server` — the MCP server itself (`packages/server/src/index.ts`), 8 tools:
-  `system_status`, `system_bootstrap`, `surface_brief`, `guide`, `verify`, `explain`,
-  `inspect`, `critique`. Only `system_bootstrap` writes files — everything else is
+- `packages/server` — the MCP server itself (`packages/server/src/index.ts`), 9 tools:
+  `system_status`, `system_bootstrap`, `surface_brief`, `guide`, `platform_guide`, `verify`,
+  `explain`, `inspect`, `critique`. Only `system_bootstrap` writes files — everything else is
   read-only by design (see "One writing tool" in `Documentation/contributors/05-design-rationale.md`).
 
 `dist/` is gitignored everywhere; the server runs from compiled JS, so
@@ -61,6 +65,7 @@ gitignored, upstream copies only — not our source):
 |---|---|---|
 | impeccable | Apache-2.0 | Detector heuristics/thresholds for 5 rules; inline-waiver design |
 | ui-ux-pro-max-skill | MIT | Surface/guidance material; the persisted-design-system pattern; 350 rows (`styles.csv`/`colors.csv`/`typography.csv`) reshaped into `packages/packs/catalog/` — see `docs/superpowers/specs/2026-08-14-catalog-search-infra-design.md` |
+| Modern Web Guidance (GoogleChrome) | Apache-2.0 | 169 UI-category guides vendored into `packages/packs/platform/`, macro-resolved, cross-references rewritten to `platform_guide`, each file carrying a modification notice; `map.json` is ours |
 | design-motion-principles | MIT | The frequency gate + the motion guidance in the `animate` guide |
 
 Rules carrying a `source` field also carry `modified: true` — a test enforces that

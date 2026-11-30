@@ -16,6 +16,12 @@ describe('attribution', () => {
     expect(n).toMatch(/modif/i)
   })
 
+  it('NOTICE names Modern Web Guidance and states modification', async () => {
+    const notice = await readFile(join(ROOT, 'NOTICE'), 'utf8')
+    expect(notice).toMatch(/Modern Web Guidance/)
+    expect(notice).toMatch(/modified/i)
+  })
+
   it('NOTICE disclaims trademark use', async () => {
     const n = await readFile(join(ROOT, 'NOTICE'), 'utf8')
     expect(n).toMatch(/trademark/i)

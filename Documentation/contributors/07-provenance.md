@@ -38,6 +38,25 @@ Apache-2.0 §6 grants no trademark rights. This project is not affiliated with, 
 or branded as any of the above. Full detail in [NOTICE](../../NOTICE) and
 [ATTRIBUTION.md](../../ATTRIBUTION.md).
 
+### Modern Web Guidance
+
+`packages/packs/platform/` vendors guides from Google's
+[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), Apache-2.0.
+It is a fourth source, added after the three above, and it is incoming Apache-2.0 material
+like impeccable.
+
+What changed from upstream:
+
+- Guide text is vendored, macro-resolved, and filtered to the UI categories.
+- Cross-guide references are rewritten to point at `platform_guide`. Each file carries a
+  modification notice.
+- `essentials` in tool responses is a mechanical extract of each guide's key lines.
+- `map.json`, which links surfaces and actions to guide ids, is written by kala.
+
+The upstream `LICENSE` ships beside the guides, and `NOTICE` states the modification and
+that kala is not affiliated with or endorsed by Google. Refresh steps:
+[Refresh the platform guidance](03-extending.md#refresh-the-platform-guidance).
+
 **Deliberately not carried over:** the three designer names from
 `design-motion-principles`. That project states its subjects neither authored nor endorsed
 it; carrying the names into a different product would imply an endorsement that does not

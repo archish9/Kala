@@ -80,4 +80,22 @@ describe('generated documentation stays in sync with the packs', () => {
     }
     expect(rowsIn('08-what-kala-checks.md', 'anti-patterns')).toBe(bans.size + 1)
   })
+
+  it('lists every mapped platform surface, action and guide id', () => {
+    const map = JSON.parse(
+      readFileSync(join(ROOT, 'packages', 'packs', 'platform', 'map.json'), 'utf8')
+    ) as { surfaces: Record<string, string[]>; actions: Record<string, string[]> }
+    const text = readFileSync(join(USERS, '07-surfaces-and-actions.md'), 'utf8')
+    const start = text.indexOf('<!-- kala:docs:platform:start')
+    const end = text.indexOf('<!-- kala:docs:platform:end -->')
+    expect(start, 'missing platform start marker').toBeGreaterThan(-1)
+    expect(end).toBeGreaterThan(start)
+    const body = text.slice(start, end)
+    for (const group of [map.surfaces, map.actions]) {
+      for (const [key, ids] of Object.entries(group)) {
+        expect(body, `region lacks key ${key}`).toContain(`\`${key}\``)
+        for (const id of ids) expect(body, `region lacks id ${id}`).toContain(`\`${id}\``)
+      }
+    }
+  })
 })
