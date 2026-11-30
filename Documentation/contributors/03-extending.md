@@ -144,28 +144,39 @@ Get a built copy of the guides by one of two routes.
 
 ```bash
 npm pack modern-web-guidance@<exact version>
-mkdir <dir> && tar -xzf modern-web-guidance-<exact version>.tgz -C <dir>
+mkdir <extract> && tar -xzf modern-web-guidance-<exact version>.tgz -C <extract>
 ```
+
+The folder to pass is `<extract>/package/skills/modern-web-guidance`.
 
 **Route B, a source checkout:** build it with
 `node src/build/build-guides.ts --target=skills-cli --no-chunking`, and use the output
 folder.
 
+Either way, the folder must hold `gen/guides.json` and `guides/<category>/<id>.md` with
+macros already resolved. The script does not resolve macros, so raw guide sources from a
+checkout will not work.
+
 Then run the refresh script with the folder, the version, and the kind (`npm` for route A,
 `git` for route B):
 
 ```bash
-node packages/packs/scripts/refresh-platform.mjs --from <dir> --version <v> --kind npm
+node packages/packs/scripts/refresh-platform.mjs \
+  --from <extract>/package/skills/modern-web-guidance --version <v> --kind npm
 ```
 
-The script keeps the UI categories, resolves macros, rewrites cross-guide references to
-`platform_guide`, adds a modification notice to each file, and rewrites `SNAPSHOT.json`
-and `index.json`. Its pure transforms live in `packages/packs/scripts/platform-lib.mjs`.
+The script keeps the UI categories, rewrites cross-guide references to `platform_guide`,
+removes lines that tell the agent to run or install Modern Web Guidance (printing each one
+with its guide id), adds a modification notice to each file, copies Modern Web Guidance's
+`LICENSE`, and rewrites `SNAPSHOT.json` and `index.json`. Its pure transforms live in
+`packages/packs/scripts/platform-lib.mjs`.
 
-**Exit code 1 means the output was not written as good.** The script fails if a guide
-still tells the agent to run or install Modern Web Guidance, if code fences are
-unbalanced, or if an id in `map.json` is missing from the new set. Fix the cause and run
-it again. The usual cause is a guide that was renamed or dropped upstream.
+**Exit code 1 leaves `platform/` untouched.** Every check runs before anything is written.
+The script fails if a guide still holds a cross-guide reference in a form it does not
+recognise (it names the guide and line), if code fences are unbalanced, if an id in
+`map.json` is missing from the new set, or if it cannot find Modern Web Guidance's
+`LICENSE` near the folder. Fix the cause and run it again. The usual cause is a guide that
+was renamed or dropped upstream, or a change in how upstream writes its references.
 
 **`map.json` is hand-maintained.** It maps each surface and each action to guide ids, and
 the refresh never edits it. After a refresh, update any ids the script reported, then run

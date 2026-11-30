@@ -69,7 +69,7 @@ leans on; this does not match the order the sub-projects were originally propose
 Every phase is built. What follows is work the spec anticipated but deliberately deferred.
 The post-spec roadmap above is separate work, tracked in the table just above instead.
 
-### Phase 2: port legacy-scan rules into `verify`
+### Platform guidance: verify rules (next)
 
 The vendored Modern Web Guidance carries legacy-scan rules that spot outdated patterns in
 source. Porting them into `verify` needs attributes in the IR, which it does not carry yet.

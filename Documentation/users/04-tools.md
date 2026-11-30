@@ -200,7 +200,12 @@ are judgement no rule can verify.
 
 An unknown surface degrades with `SURFACE_UNKNOWN` and lists the known ones. It then also
 searches the platform guides for the name you gave, so `surface_brief` for `"modal"` still
-returns the `platform` field below. A known surface returns the guides mapped to it.
+returns the `platform` field below. Before searching, a path is reduced to its file name
+(`src/components/Modal.tsx` searches for `modal`), or to its folder when the file name is
+generic (`src/app/billing/page.tsx` searches for `billing`), and words that describe
+scaffolding rather than content (`page`, `screen`, `view`, `app`, `component`, `route`,
+`index`, file extensions and similar) are dropped. If nothing is left, `platform` is `null`.
+A known surface returns the guides mapped to it.
 
 **`platform`** is `null` when the platform guidance is not installed, or when no guide matched. Otherwise:
 
@@ -216,7 +221,9 @@ returns the `platform` field below. A known surface returns the guides mapped to
 
 `guides` are the guides mapped to this surface (at most six), `essentials` are the key lines
 pulled from each, and `source` is a string naming where they came from. `baseline` is one of
-`widely`, `newly`, `limited`, or `unknown`: how widely browsers support the feature. Read a whole guide with
+`widely`, `newly`, `limited`, or `unknown`: the support level of the least-supported feature
+the guide mentions. A guide marked `limited` can still be safe to follow; the guide's own
+fallback section says what to ship. Read a whole guide with
 [`platform_guide`](#platform_guide).
 
 The six surfaces and their aliases: [Surfaces and actions](07-surfaces-and-actions.md).
@@ -279,7 +286,7 @@ and how. The guides come from Google's Modern Web Guidance, vendored into the pa
 | Name | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | one of | Free text, such as `"modal dialog"` or `"table sorting"` |
-| `id` | string | one of | Guide id, such as `"dialog"`, or a comma-separated list such as `"dialog, popover"`; returns the full text of each. Case and surrounding whitespace are ignored |
+| `id` | string | one of | Guide id, such as `"dialog"`, or a comma-separated list of up to three such as `"dialog, popover"`; returns the full text of each. Case, surrounding whitespace and repeated ids are ignored |
 
 Give either or both. With `query`, `results` is filled by a ranked search. With `id`, `guides`
 is filled with full texts. With both, you get both. With neither, the call degrades with
@@ -297,15 +304,18 @@ is filled with full texts. With both, you get both. With neither, the call degra
 ```
 
 `results` holds up to five ranked matches for a `query`. `guides` holds the full text of the
-guides you asked for by `id`, and `related` names other guide ids to read next. `baseline`
-is one of `widely`, `newly`, `limited`, or `unknown`. `source` is empty when the platform
-guidance is not installed.
+guides you asked for by `id`, at most three per call, and `related` names other guide ids
+to read next. `baseline` is one of `widely`, `newly`, `limited`, or `unknown`: the support
+level of the least-supported feature the guide mentions; the guide's own fallback section
+says what to ship. `source` is empty when the platform guidance is not installed.
 
 | Code | Meaning |
 |---|---|
 | `PLATFORM_MISSING` | The platform guidance is missing or unreadable; nothing is returned |
 | `PLATFORM_ARGS_MISSING` | Neither `query` nor `id` was given |
 | `PLATFORM_GUIDE_UNKNOWN` | No guide has that `id`; the message suggests close matches. Other ids in a list still return |
+| `PLATFORM_GUIDE_UNREADABLE` | A guide with that `id` is listed, but its file could not be read; the installed guidance is damaged. Other ids in a list still return |
+| `PLATFORM_GUIDE_LIMIT` | More than three ids were given; the first three are returned and the message lists the rest to ask for in another call |
 | `PLATFORM_MAP_INVALID` | `map.json` is missing, malformed, or lacks its `surfaces` and `actions` tables of id arrays. Search and `id` lookups still work, but surfaces and actions get no platform guidance |
 
 The guides are written in plain HTML, CSS, and JavaScript. Adapt them to your framework.
