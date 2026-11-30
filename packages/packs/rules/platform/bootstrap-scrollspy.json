@@ -1,7 +1,7 @@
 {
   "id": "bootstrap-scrollspy",
   "kind": "node",
-  "severity": "info",
+  "severity": "warn",
   "select": {},
   "predicate": "bootstrap-scrollspy",
   "guide": "scrollspy",

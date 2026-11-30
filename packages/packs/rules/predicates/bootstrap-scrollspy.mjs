@@ -5,7 +5,7 @@ export default function bootstrapScrollspy(node, { doc }) {
   if (!attr) return null
   return {
     rule: 'bootstrap-scrollspy',
-    sev: 'info',
+    sev: 'warn',
     file: doc.file,
     line: node.loc.line,
     msg: `Bootstrap scrollspy (${attr}="scroll") tracks the active section with script.`,

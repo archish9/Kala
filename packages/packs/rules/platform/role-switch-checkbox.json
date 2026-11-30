@@ -1,7 +1,7 @@
 {
   "id": "role-switch-checkbox",
   "kind": "node",
-  "severity": "info",
+  "severity": "warn",
   "select": {
     "name": "input"
   },

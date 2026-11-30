@@ -7,7 +7,7 @@ export default function roleSwitchCheckbox(node, { doc }) {
   if (node.attrsOpen || attrState(node, 'switch') !== 'absent') return null
   return {
     rule: 'role-switch-checkbox',
-    sev: 'info',
+    sev: 'warn',
     file: doc.file,
     line: node.loc.line,
     msg: 'A checkbox is turned into a switch with role="switch" instead of the native switch attribute.',

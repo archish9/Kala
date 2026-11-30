@@ -17,7 +17,7 @@ export const attrState = (node, name) => {
   return !a || a.state === 'absent' ? 'absent' : a.state === 'known' ? 'known' : 'unknown'
 }
 
-export const hasRole =(node, ...wanted) => {
+export const hasRole = (node, ...wanted) => {
   const role = knownAttr(node, 'role')
   return !!role && role.split(/\s+/).some(r => wanted.includes(r))
 }

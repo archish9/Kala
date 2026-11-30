@@ -17,8 +17,8 @@ These run on your files. Say: *"Check src/Settings.tsx against our design system
 | Rule | Severity | Scope | What it catches |
 |---|---|---|---|
 | `address-autocomplete` | warn | node | An address field in a form has no autocomplete token. |
-| `aria-progressbar` | info | node | A determinate progress bar is built from role="progressbar". |
-| `bootstrap-scrollspy` | info | node | Bootstrap scrollspy tracks the active section with script. |
+| `aria-progressbar` | warn | node | A determinate progress bar is built from role="progressbar". |
+| `bootstrap-scrollspy` | warn | node | Bootstrap scrollspy tracks the active section with script. |
 | `color-off-palette` | error | node | Color {value} is not in the project palette. |
 | `dialog-backdrop-click` | warn | node | A dialog closes itself from a hand-written backdrop click check. |
 | `flat-type-hierarchy` | warn | aggregate | Only {distinct} distinct text sizes on this surface. Hierarchy is flat. |
@@ -38,7 +38,7 @@ These run on your files. Say: *"Check src/Settings.tsx against our design system
 | `payment-autocomplete` | warn | node | A payment card field lacks its autocomplete token or uses the wrong input type. |
 | `platform-replaces-library` | warn | document | A library is imported for something the web platform now does natively. |
 | `radius-off-scale` | warn | node | Border radius {value} is not on the project radius scale. |
-| `role-switch-checkbox` | info | node | A checkbox uses role="switch" instead of the native switch attribute. |
+| `role-switch-checkbox` | warn | node | A checkbox uses role="switch" instead of the native switch attribute. |
 | `space-off-scale` | error | node | Padding {value} is not on the project spacing scale. |
 | `text-contrast` | error | relation | Text contrast is below the 4.5:1 WCAG 2.1 AA minimum. |
 | `tiny-text` | warn | node | Text size {value} is below the 12px legibility floor. |

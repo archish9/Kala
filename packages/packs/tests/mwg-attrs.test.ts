@@ -106,6 +106,16 @@ describe('MWG attribute rules', () => {
     })
   }
 
+  it('every platform rule is warn, and its hits carry sev warn', async () => {
+    const { rules } = await loadPack(RULES)
+    const platform = rules.filter(r => r.source?.startsWith('modern-web-guidance') || r.guide)
+    for (const r of platform) expect(r.severity, r.id).toBe('warn')
+    for (const [id, c] of Object.entries(CASES)) {
+      const f = await hits(id, jsx(c.fail[0]!))
+      expect(f[0]!.sev, id).toBe('warn')
+    }
+  })
+
   it('does not carry cdn-without-integrity (guide not in the snapshot)', async () => {
     const { rules } = await loadPack(RULES)
     expect(rules.find(r => r.id === 'cdn-without-integrity')).toBeUndefined()

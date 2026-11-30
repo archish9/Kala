@@ -17,7 +17,7 @@ export default function ariaProgressbar(node, { doc }) {
   if (hasSvg(node.id)) return null
   return {
     rule: 'aria-progressbar',
-    sev: 'info',
+    sev: 'warn',
     file: doc.file,
     line: node.loc.line,
     msg: 'A determinate progress bar is built from role="progressbar" and aria-valuenow.',

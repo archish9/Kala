@@ -1,7 +1,7 @@
 {
   "id": "aria-progressbar",
   "kind": "node",
-  "severity": "info",
+  "severity": "warn",
   "select": {
     "attr": "role"
   },
