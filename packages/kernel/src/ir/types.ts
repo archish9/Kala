@@ -1,4 +1,5 @@
 import { absent, type Fact } from './fact.js'
+import type { Degraded } from '../engine/rule-types.js'
 
 export type Len = { px: number }
 export type Box = { top: number; right: number; bottom: number; left: number }
@@ -46,7 +47,33 @@ export type DataSource = {
   branches: string[]
 }
 
-export type ImportRec = { name: string; from: string }
+export type AttrValue = string | true
+
+export type HandlerFact = {
+  event: string
+  keys: string[]
+  calls: string[]
+  reads: string[]
+  writes: string[]
+  resolved: boolean
+}
+
+export type ImportRec = { name: string; from: string; line: number }
+
+export type StyleWrite = {
+  target: 'body' | 'html' | 'other'
+  prop: string
+  value: string | null
+  line: number
+}
+
+export type Listener = {
+  target: 'document' | 'window' | 'other'
+  handler: HandlerFact
+  line: number
+}
+
+export type ScriptFacts = { styleWrites: StyleWrite[]; listeners: Listener[] }
 
 export type IRNode = {
   id: string
@@ -57,6 +84,9 @@ export type IRNode = {
   style: StyleFacts
   text: string | null
   branch: string | null
+  attrs: Record<string, Fact<AttrValue>>
+  attrsOpen: boolean
+  handlers: HandlerFact[]
   loc: { line: number; col: number }
 }
 
@@ -66,7 +96,10 @@ export type IRDoc = {
   nodes: IRNode[]
   imports: ImportRec[]
   dataSources: DataSource[]
+  script: ScriptFacts
   branches?: Branch[]
+  /** Partial-analysis notes, e.g. SCRIPT_PARSE_FAILED; `verify` surfaces them. */
+  degraded?: Degraded[]
 }
 
 export const makeNode = (
@@ -78,6 +111,9 @@ export const makeNode = (
   style: emptyStyleFacts(),
   text: null,
   branch: null,
+  attrs: {},
+  attrsOpen: false,
+  handlers: [],
   loc: { line: 1, col: 0 },
   ...p
 })

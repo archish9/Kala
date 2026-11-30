@@ -1,0 +1,15 @@
+{
+  "id": "payment-autocomplete",
+  "kind": "node",
+  "severity": "warn",
+  "select": {},
+  "predicate": "payment-autocomplete",
+  "guide": "autofill-payment-form",
+  "message": "A payment card field lacks its autocomplete token or uses the wrong input type.",
+  "source": "modern-web-guidance legacy-scan autofill-payment-form",
+  "modified": true,
+  "fixtures": {
+    "pass": "../fixtures/payment-autocomplete-pass.tsx",
+    "fail": "../fixtures/payment-autocomplete-fail.tsx"
+  }
+}

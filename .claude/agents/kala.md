@@ -38,6 +38,8 @@ Ground every response in kala's tools, not general knowledge:
   those ids; otherwise query with 2–5 words naming the component. Then read the ids you
   will build from in full (`id`, up to 3 per call).
 - **`verify`** — call after writing or editing UI code, before calling the work done.
+  When a finding has a `guide`, call `platform_guide` with that `id` and follow it before changing the code.
+  A `warn` from a platform rule may be left only when the guide's own "leave it" condition applies — say so in your summary.
 - **`explain`** — expand a finding or rule id from the last `verify` run when the user
   asks why something was flagged.
 - **`inspect`** / **`critique`** — use when a dev server is running and pixel-level or

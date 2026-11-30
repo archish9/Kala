@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in</title>
+  <script type="importmap">
+    { "imports": { "focus-trap": "https://esm.sh/focus-trap@7" } }
+  </script>
+</head>
+<body>
+  <div role="dialog" aria-modal="true" onkeydown="if (event.key === 'Escape') closeModal()">
+    <input type="password" name="password">
+  </div>
+
+  <dialog onclick="if (event.target === this) this.close()">
+    <p>Session expired</p>
+  </dialog>
+
+  <script type="module">
+    import { createFocusTrap } from 'focus-trap'
+
+    const panel = document.querySelector('[role="dialog"]')
+    const trap = createFocusTrap(panel)
+    trap.activate()
+    document.body.style.overflow = 'hidden'
+
+    window.closeModal = () => {
+      trap.deactivate()
+      panel.hidden = true
+    }
+  </script>
+</body>
+</html>

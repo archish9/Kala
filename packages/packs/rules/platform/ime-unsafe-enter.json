@@ -1,0 +1,17 @@
+{
+  "id": "ime-unsafe-enter",
+  "kind": "node",
+  "severity": "warn",
+  "select": {
+    "name": "textarea"
+  },
+  "predicate": "ime-unsafe-enter",
+  "guide": "ime-safe-enter-submit",
+  "message": "Enter submits from keydown without an IME composition check.",
+  "source": "modern-web-guidance legacy-scan ime-safe-enter-submit",
+  "modified": true,
+  "fixtures": {
+    "pass": "../fixtures/ime-unsafe-enter-pass.tsx",
+    "fail": "../fixtures/ime-unsafe-enter-fail.tsx"
+  }
+}

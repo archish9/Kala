@@ -8,6 +8,7 @@ export type ExplainResult = {
   detail: string
   fix?: string
   source?: string
+  guide?: string
 }
 
 export const explain = async (
@@ -21,6 +22,11 @@ export const explain = async (
     return { found: false, detail: `No finding or rule matches "${id}".` }
   }
 
+  // A predicate hit can carry its own fix and guide (platform-replaces-library
+  // names the guide for the library it found); prefer those over the rule's.
+  const fix = finding?.fix ?? rule.fix
+  const guide = finding?.guide ?? rule.guide
+
   return {
     found: true,
     rule: rule.id,
@@ -30,7 +36,8 @@ export const explain = async (
       `Kind: ${rule.kind}${rule.scope ? ` (scope: ${rule.scope})` : ''}`,
       rule.source ? `Adapted from: ${rule.source}` : null
     ].filter(Boolean).join('\n'),
-    ...(rule.fix ? { fix: rule.fix } : {}),
-    ...(rule.source ? { source: rule.source } : {})
+    ...(fix ? { fix } : {}),
+    ...(rule.source ? { source: rule.source } : {}),
+    ...(guide ? { guide } : {})
   }
 }

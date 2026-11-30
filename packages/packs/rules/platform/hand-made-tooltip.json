@@ -1,0 +1,10 @@
+{
+  "id": "hand-made-tooltip",
+  "kind": "node",
+  "severity": "warn",
+  "select": { "attr": "role" },
+  "predicate": "hand-made-tooltip",
+  "guide": "interest-triggered-tooltips",
+  "message": "A tooltip is built by hand without the popover attribute.",
+  "fixtures": { "pass": "../fixtures/hand-made-tooltip-pass.tsx", "fail": "../fixtures/hand-made-tooltip-fail.tsx" }
+}

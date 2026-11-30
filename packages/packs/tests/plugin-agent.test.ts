@@ -70,6 +70,7 @@ describe('the /kala subagent allowlist', () => {
     for (const tool of await registeredTools()) expect(body).toContain(`**\`${tool}\`**`)
     expect(body).toContain('Modern Web Guidance (MWG)')
     expect(body).toContain("MWG decides mechanism; kala decides values; kala's bans win.")
+    expect(body).toContain('When a finding has a `guide`')
   })
 
   it('excludes every other MCP server', async () => {

@@ -1,0 +1,10 @@
+{
+  "id": "hand-made-dialog",
+  "kind": "node",
+  "severity": "warn",
+  "select": {},
+  "predicate": "hand-made-dialog",
+  "guide": "dialog",
+  "message": "An element declares itself a modal dialog by hand instead of using the native dialog element.",
+  "fixtures": { "pass": "../fixtures/hand-made-dialog-pass.tsx", "fail": "../fixtures/hand-made-dialog-fail.tsx" }
+}

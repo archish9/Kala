@@ -79,4 +79,18 @@ describe('rule pack', () => {
       if (r.source) expect(r.modified, `${r.id}`).toBe(true)
     }
   })
+
+  it('every guide named by a rule or by libraries.mjs exists in the platform index', async () => {
+    const { rules } = await loadPack(PACKS)
+    const index = JSON.parse(
+      await readFile(join(PACKS, '..', 'platform', 'index.json'), 'utf8')
+    ) as { id: string }[]
+    const ids = new Set(index.map(g => g.id))
+    for (const r of rules) {
+      if (r.guide) expect(ids.has(r.guide), `${r.id} guide ${r.guide}`).toBe(true)
+    }
+    // @ts-expect-error plain .mjs data module
+    const { default: libs } = await import('../rules/predicates/lib/libraries.mjs') as { default: { guide: string }[] }
+    for (const l of libs) expect(ids.has(l.guide), `library guide ${l.guide}`).toBe(true)
+  })
 })

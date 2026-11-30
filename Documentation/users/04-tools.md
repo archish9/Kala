@@ -364,6 +364,10 @@ Check frontend source against the project's design system.
   not be resolved statically — dynamic class expressions, or CSS reached through selectors
   that depend on ancestors. Those were skipped rather than guessed.
 - `degraded[]` lists files that could not be analysed and why.
+- A finding from a platform rule (outdated patterns such as a hand-made dialog) also has a
+  `guide`: an id to pass to [`platform_guide`](#platform_guide). Read it before changing the
+  code. These rules are `warn`; keep the pattern only when the guide says it is fine, and say
+  so in your summary.
 
 `verify` is read-only and fast. Call it after every UI change.
 
@@ -536,6 +540,11 @@ Expand one finding or rule from the most recent `verify` run.
   "source": "impeccable@0.x/cramped-padding"
 }
 ```
+
+When `id` names a finding, `fix` and `guide` are the ones that finding carries, falling
+back to the rule's: a platform finding's fix and guide are specific to what it found
+(`platform-replaces-library` names the guide for the library it matched). Given a rule id
+instead, they are the rule's own, and each key is omitted when there is none.
 
 `explain` exists so `verify` can stay lean. `verify` runs many times per session, so it
 returns compact findings; depth is fetched only when needed.

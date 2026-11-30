@@ -18,6 +18,15 @@
     },
     {
       "path": "../extractors/react"
+    },
+    {
+      "path": "../extractors/vue"
+    },
+    {
+      "path": "../extractors/svelte"
+    },
+    {
+      "path": "../extractors/html"
     }
   ]
 }

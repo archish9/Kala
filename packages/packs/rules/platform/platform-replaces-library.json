@@ -1,0 +1,9 @@
+{
+  "id": "platform-replaces-library",
+  "kind": "document",
+  "severity": "warn",
+  "select": {},
+  "predicate": "platform-replaces-library",
+  "message": "A library is imported for something the web platform now does natively.",
+  "fixtures": { "pass": "../fixtures/platform-library-pass.tsx", "fail": "../fixtures/platform-library-fail.tsx" }
+}

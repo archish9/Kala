@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,7 +6,31 @@ import { systemStatus } from '../src/tools/system-status.js'
 import { verify } from '../src/tools/verify.js'
 import { explain } from '../src/tools/explain.js'
 
+// The synthetic guided rule is injected only while `inject.on` is set (explain test).
+const inject = vi.hoisted(() => ({ on: false }))
+
+vi.mock('../src/context.js', async importOriginal => {
+  const orig = await importOriginal<typeof import('../src/context.js')>()
+  return {
+    ...orig,
+    getPack: async () => {
+      const pack = await orig.getPack()
+      if (!inject.on) return pack
+      return {
+        ...pack,
+        rules: [...pack.rules, {
+          id: 'test-guided-rule', kind: 'node' as const, severity: 'warn' as const,
+          select: { attr: 'role' }, assert: false, guide: 'dialog',
+          message: 'guided', fixtures: { pass: 'p', fail: 'f' }
+        }]
+      }
+    }
+  }
+})
+
 let dir: string
+
+afterEach(() => { inject.on = false })
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'proj-'))
@@ -67,6 +91,17 @@ describe('verify', () => {
     expect(r.findings).toEqual([])
   })
 
+  it('surfaces a broken <script> as degraded and still checks the template', async () => {
+    await writeFile(join(dir, 'src/Broken.vue'),
+      '<script setup>\nconst = = ;\n</script>\n<template><div class="p-[13px]">x</div></template>\n')
+    const r = await verify(dir, ['src/Broken.vue'])
+    expect(r.degraded).toContainEqual(expect.objectContaining({
+      code: 'SCRIPT_PARSE_FAILED', path: 'src/Broken.vue'
+    }))
+    expect(r.degraded.some(d => d.code === 'PARSE_FAILED')).toBe(false)
+    expect(r.findings.map(f => f.rule)).toContain('space-off-scale')
+  })
+
   it('refuses a path outside the project root', async () => {
     await expect(verify(dir, ['../../etc/passwd'])).rejects.toThrow(/outside/i)
   })
@@ -93,6 +128,33 @@ describe('explain', () => {
     expect(e.found).toBe(true)
     expect(e.rule).toBe('space-off-scale')
     expect(e.severity).toBe('error')
+  })
+
+  it('returns the guide id for a rule that has one', async () => {
+    inject.on = true
+    const e = await explain('test-guided-rule', null)
+    expect(e.found).toBe(true)
+    expect(e.guide).toBe('dialog')
+  })
+
+  it("carries the finding's own guide and fix for a platform finding", async () => {
+    await writeFile(join(dir, 'src/Modal.tsx'),
+      "import Modal from 'react-modal'\nexport default () => <Modal isOpen>x</Modal>")
+    const run = await verify(dir, ['src/Modal.tsx'])
+    const hit = run.findings.find(f => f.rule === 'platform-replaces-library')!
+    expect(hit.guide).toBe('dialog')
+    const e = await explain(hit.id, run)
+    expect(e.rule).toBe('platform-replaces-library')
+    expect(e.guide).toBe('dialog')
+    expect(e.fix).toBe(hit.fix)
+    expect(e.fix).toContain('Read platform guide `dialog` before changing it.')
+  })
+
+  it('omits fix and guide when neither the finding nor the rule has one', async () => {
+    const e = await explain('platform-replaces-library', null)
+    expect(e.found).toBe(true)
+    expect('fix' in e).toBe(false)
+    expect('guide' in e).toBe(false)
   })
 
   it('returns a not-found result for an unknown id rather than throwing', async () => {

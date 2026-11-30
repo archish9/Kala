@@ -21,8 +21,13 @@ This product includes material from Modern Web Guidance
 License, Version 2.0. See LICENSES/Apache-2.0.txt and packages/packs/platform/LICENSE.
 The guide files under packages/packs/platform/guides/ have been modified: macros were
 resolved, cross-guide references were rewritten to point at the platform_guide tool,
-and each file carries a modification notice. This project is not affiliated with or
-endorsed by Google or the Modern Web Guidance authors.
+and each file carries a modification notice. Several rules under
+packages/packs/rules/platform/ are modified from the project's legacy-scan rules
+(src/legacy-scan/rules/): detection was re-expressed as predicates over kala's IR, and
+the token lists in packages/packs/rules/predicates/lib/mwg-tokens.mjs were copied as
+data and modified. Each such rule carries a `source` field and `modified: true`.
+This project is not affiliated with or endorsed by Google or the Modern Web Guidance
+authors.
 
 This product also includes data and guidance derived from:
   - ui-ux-pro-max-skill (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), MIT

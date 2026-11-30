@@ -71,6 +71,11 @@ export const selectNodes = (doc: IRDoc, sel: Selector): IRNode[] =>
   doc.nodes.filter(n => {
     if (sel.name && n.name !== sel.name) return false
     if (sel.kind && n.kind !== sel.kind) return false
+    if (sel.attr) {
+      if (!Object.hasOwn(n.attrs, sel.attr)) return false
+      const a = n.attrs[sel.attr]
+      if (!a || a.state === 'absent') return false
+    }
     if (sel.hasFact) {
       const f = getFactPath(n, sel.hasFact)
       // `absent` means provably unstyled — not a candidate.
@@ -79,6 +84,10 @@ export const selectNodes = (doc: IRDoc, sel: Selector): IRNode[] =>
     }
     return true
   })
+
+/** A rule's guide applies to every hit it produces, unless the hit named one. */
+const withGuide = <T extends { guide?: string }>(rule: RuleDef, hit: T): T =>
+  rule.guide && !hit.guide ? { ...hit, guide: rule.guide } : hit
 
 const render = (tpl: string, vars: Record<string, unknown>): string =>
   tpl.replace(/\{(\w+)\}/g, (_, k: string) =>
@@ -112,7 +121,7 @@ export const runRules = (
         }
         try {
           const hits = fn(doc, { lock, surface: resolveSurface(doc.file) })
-          for (const hit of hits) findings.push({ id: `f${++seq}`, ...hit })
+          for (const hit of hits) findings.push({ id: `f${++seq}`, ...withGuide(rule, hit) })
         } catch (err) {
           degraded.push({
             code: 'PREDICATE_THREW',
@@ -147,6 +156,7 @@ export const runRules = (
           line: 1,
           msg: render(rule.message, { distinct: distinctFn(collected) }),
           ...(rule.fix ? { fix: rule.fix } : {}),
+          ...(rule.guide ? { guide: rule.guide } : {}),
           ...(surface ? { surface } : {})
         })
         continue
@@ -169,7 +179,7 @@ export const runRules = (
             const hit = fn(node, {
               doc, lock, fact: (p: string) => getFactPath(node, p)
             })
-            if (hit) findings.push({ id: `f${++seq}`, ...hit })
+            if (hit) findings.push({ id: `f${++seq}`, ...withGuide(rule, hit) })
           } catch (err) {
             degraded.push({
               code: 'PREDICATE_THREW',
@@ -208,7 +218,8 @@ export const runRules = (
           file: doc.file,
           line: node.loc.line,
           msg: render(rule.message, { value }),
-          ...(rule.fix ? { fix: render(rule.fix, { value }) } : {})
+          ...(rule.fix ? { fix: render(rule.fix, { value }) } : {}),
+          ...(rule.guide ? { guide: rule.guide } : {})
         })
       }
     }
