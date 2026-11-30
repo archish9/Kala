@@ -101,6 +101,7 @@ export const extractReact = (source: string, file: string): IRDoc => {
     framework: 'react',
     nodes,
     imports: [],
+    script: { styleWrites: [], listeners: [] },
     dataSources: collectDataSources(ast, source, branchRecords),
     branches: branchRecords.map(r => r.branch)
   }

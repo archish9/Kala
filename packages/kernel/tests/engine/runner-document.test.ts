@@ -15,7 +15,7 @@ const rule: RuleDef = {
 const doc = (opts: { sources: number; errorBranch: boolean }): IRDoc => ({
   file: 'src/app/settings/page.tsx',
   framework: 'react',
-  imports: [],
+  imports: [], script: { styleWrites: [], listeners: [] },
   nodes: [makeNode({ id: 'n1', name: 'div' })],
   branches: opts.errorBranch
     ? [{ id: 'b1', kind: 'conditional', condition: 'error', semantic: 'error' }]

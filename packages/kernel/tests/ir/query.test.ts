@@ -6,7 +6,7 @@ import type { IRDoc } from '../../src/ir/types.js'
 const doc: IRDoc = {
   file: 'a.tsx',
   framework: 'react',
-  imports: [],
+  imports: [], script: { styleWrites: [], listeners: [] },
   dataSources: [],
   nodes: [
     makeNode({ id: 'n1', name: 'section', children: ['n2'] }),

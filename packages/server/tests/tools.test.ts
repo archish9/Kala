@@ -1,10 +1,28 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { systemStatus } from '../src/tools/system-status.js'
 import { verify } from '../src/tools/verify.js'
 import { explain } from '../src/tools/explain.js'
+
+vi.mock('../src/context.js', async importOriginal => {
+  const orig = await importOriginal<typeof import('../src/context.js')>()
+  return {
+    ...orig,
+    getPack: async () => {
+      const pack = await orig.getPack()
+      return {
+        ...pack,
+        rules: [...pack.rules, {
+          id: 'test-guided-rule', kind: 'node' as const, severity: 'warn' as const,
+          select: { attr: 'role' }, assert: false, guide: 'dialog',
+          message: 'guided', fixtures: { pass: 'p', fail: 'f' }
+        }]
+      }
+    }
+  }
+})
 
 let dir: string
 
@@ -93,6 +111,12 @@ describe('explain', () => {
     expect(e.found).toBe(true)
     expect(e.rule).toBe('space-off-scale')
     expect(e.severity).toBe('error')
+  })
+
+  it('returns the guide id for a rule that has one', async () => {
+    const e = await explain('test-guided-rule', null)
+    expect(e.found).toBe(true)
+    expect(e.guide).toBe('dialog')
   })
 
   it('returns a not-found result for an unknown id rather than throwing', async () => {

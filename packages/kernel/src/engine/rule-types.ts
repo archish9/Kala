@@ -4,6 +4,7 @@ export type Severity = 'error' | 'warn' | 'info'
 
 export type Selector = {
   hasFact?: string
+  attr?: string
   name?: string
   kind?: 'element' | 'component' | 'text' | 'slot'
 }
@@ -23,6 +24,7 @@ export type RuleDef = {
   minSample?: number
   message: string
   fix?: string
+  guide?: string
   fixtures: { pass: string; fail: string }
   source?: string
   modified?: boolean
@@ -36,6 +38,7 @@ export type Finding = {
   line: number
   msg: string
   fix?: string
+  guide?: string
   surface?: string
 }
 

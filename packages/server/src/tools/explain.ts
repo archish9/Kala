@@ -8,6 +8,7 @@ export type ExplainResult = {
   detail: string
   fix?: string
   source?: string
+  guide?: string
 }
 
 export const explain = async (
@@ -31,6 +32,7 @@ export const explain = async (
       rule.source ? `Adapted from: ${rule.source}` : null
     ].filter(Boolean).join('\n'),
     ...(rule.fix ? { fix: rule.fix } : {}),
-    ...(rule.source ? { source: rule.source } : {})
+    ...(rule.source ? { source: rule.source } : {}),
+    ...(rule.guide ? { guide: rule.guide } : {})
   }
 }

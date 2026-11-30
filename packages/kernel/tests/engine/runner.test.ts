@@ -37,7 +37,7 @@ const flatRule: RuleDef = {
 }
 
 const padDoc = (padding: any): IRDoc => ({
-  file: 'a.tsx', framework: 'react', imports: [], dataSources: [],
+  file: 'a.tsx', framework: 'react', imports: [], dataSources: [], script: { styleWrites: [], listeners: [] },
   nodes: [makeNode({
     id: 'n1', name: 'div',
     style: { ...base, space: { ...base.space, padding } }
@@ -65,7 +65,7 @@ describe('runRules — node kind', () => {
 
   it('does not select nodes whose fact is absent', () => {
     const doc: IRDoc = {
-      file: 'a.tsx', framework: 'react', imports: [], dataSources: [],
+      file: 'a.tsx', framework: 'react', imports: [], dataSources: [], script: { styleWrites: [], listeners: [] },
       nodes: [makeNode({ id: 'n1', name: 'div' })]
     }
     const r = runRules([doc], [spaceRule], lock)
@@ -111,7 +111,7 @@ describe('getFactPath', () => {
 
 describe('runRules — relation kind', () => {
   const relDoc = (fg: string, bgFact: any): IRDoc => ({
-    file: 'a.tsx', framework: 'react', imports: [], dataSources: [],
+    file: 'a.tsx', framework: 'react', imports: [], dataSources: [], script: { styleWrites: [], listeners: [] },
     nodes: [
       makeNode({
         id: 'p1', name: 'section', children: ['c1'],
@@ -144,7 +144,7 @@ describe('runRules — relation kind', () => {
 describe('runRules — aggregate kind', () => {
   const sizedDoc = (sizes: (number | 'u')[]): IRDoc => ({
     file: 'src/app/settings/page.tsx', framework: 'react',
-    imports: [], dataSources: [],
+    imports: [], dataSources: [], script: { styleWrites: [], listeners: [] },
     nodes: sizes.map((s, i) => makeNode({
       id: `n${i}`, name: 'p',
       style: {
@@ -205,7 +205,7 @@ describe('runRules — predicate rules', () => {
     })
 
   const doc = (nodes: ReturnType<typeof card>[]): IRDoc =>
-    ({ file: 'a.tsx', framework: 'react', imports: [], dataSources: [], nodes })
+    ({ file: 'a.tsx', framework: 'react', imports: [], dataSources: [], script: { styleWrites: [], listeners: [] }, nodes })
 
   const predicates = {
     'nested-card': (node: any, ctx: any) => {

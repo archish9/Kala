@@ -126,5 +126,5 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
 
   for (const child of childrenOf(ast.fragment)) walk(child, null)
 
-  return { file, framework: 'svelte', nodes, imports: [], dataSources: [] }
+  return { file, framework: 'svelte', nodes, imports: [], dataSources: [], script: { styleWrites: [], listeners: [] } }
 }

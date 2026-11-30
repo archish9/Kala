@@ -119,5 +119,5 @@ export const extractVue = (source: string, file: string): IRDoc => {
   const root = descriptor.template?.ast
   if (root) for (const child of root.children ?? []) walk(child, null)
 
-  return { file, framework: 'vue', nodes, imports: [], dataSources: [] }
+  return { file, framework: 'vue', nodes, imports: [], dataSources: [], script: { styleWrites: [], listeners: [] } }
 }

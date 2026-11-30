@@ -113,5 +113,5 @@ export const extractHtml = (source: string, file: string): IRDoc => {
 
   walk(doc, null)
 
-  return { file, framework: 'html', nodes, imports: [], dataSources: [] }
+  return { file, framework: 'html', nodes, imports: [], dataSources: [], script: { styleWrites: [], listeners: [] } }
 }
