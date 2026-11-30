@@ -2,7 +2,7 @@ import { parse as parseSfc } from '@vue/compiler-sfc'
 import {
   resolveTailwindClasses, parseInlineStyle, parseStyleSheet,
   declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, emptyScriptContext,
-  boundAttr, literalFromSource, joinScriptBlocks,
+  boundAttr, literalFromSource, joinScriptBlocks, readsTarget,
   type ElementKey, type CssRule, type ScriptContext
 } from '@kala/extractor-core'
 import {
@@ -78,6 +78,7 @@ const handlerFor = (p: any, ctx: ScriptContext): HandlerFact | null => {
   for (const m of modifierNames(p)) {
     const key = MODIFIER_KEYS[m.toLowerCase()]
     if (key && !h.keys.includes(key)) h.keys.push(key)
+    if (m === 'self') readsTarget(h)
   }
   return h
 }

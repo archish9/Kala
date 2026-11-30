@@ -1,0 +1,14 @@
+<dialog onclick="if (event.target === this) this.close()">
+  <ul>
+    <li>First</li>
+    <li>Second</li>
+  </ul>
+</dialog>
+
+<script type="module">
+  const drawer = document.querySelector('dialog')
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') drawer.close()
+  })
+</script>

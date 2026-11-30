@@ -1,4 +1,4 @@
-import type { AttrValue } from '@kala/kernel/ir/types.js'
+import type { AttrValue, HandlerFact } from '@kala/kernel/ir/types.js'
 import { known, unknown, type Fact, type StyleOrigin } from '@kala/kernel/ir/fact.js'
 
 /**
@@ -47,4 +47,13 @@ export const joinScriptBlocks = (blocks: ScriptBlock[]): string => {
     line += pad + (b.content.match(/\n/g)?.length ?? 0)
   }
   return out
+}
+
+/**
+ * A `.self` (Vue) / `|self` (Svelte 4) modifier runs the handler only when
+ * `event.target === event.currentTarget`: the same reads as writing that check
+ * by hand, so rules see one fact whichever spelling was used.
+ */
+export const readsTarget = (h: HandlerFact): void => {
+  for (const r of ['target', 'currentTarget']) if (!h.reads.includes(r)) h.reads.push(r)
 }

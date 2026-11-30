@@ -73,6 +73,60 @@ describe('svelte handlers and script', () => {
     expect(doc.nodes[1]!.loc.line).toBe(13)
   })
 
+  it('|self reads target like a hand-written target check', () => {
+    const n = sv('<dialog bind:this={dlg} on:click|self={() => dlg.close()}></dialog>').nodes[0]!
+    expect(n.handlers[0]).toMatchObject({
+      event: 'click', reads: ['target', 'currentTarget'], calls: ['close'], resolved: true
+    })
+  })
+
+  const windowKey = (markup: string) => sv([
+    '<script>',
+    "  function onkey(e) { if (e.key === 'Escape') onclose() }",
+    '</script>',
+    '',
+    markup
+  ].join('\n'))
+
+  it('<svelte:window onkeydown> (Svelte 5) becomes a window listener', () => {
+    const doc = windowKey('<svelte:window onkeydown={onkey} />')
+    expect(doc.nodes).toEqual([])
+    expect(doc.script.listeners).toEqual([{
+      target: 'window', line: 5,
+      handler: { event: 'keydown', keys: ['Escape'], calls: ['onclose'], reads: ['key'], writes: [], resolved: true }
+    }])
+  })
+
+  it('<svelte:window on:keydown> (Svelte 4) and <svelte:document>/<svelte:body> map too', () => {
+    const doc = windowKey('<svelte:window on:keydown={onkey} />\n<svelte:document onclick={() => close()} />\n<svelte:body on:keyup={onkey} />')
+    expect(doc.script.listeners.map(l => [l.target, l.handler.event, l.line])).toEqual([
+      ['window', 'keydown', 5], ['document', 'click', 6], ['other', 'keyup', 7]
+    ])
+    expect(doc.script.listeners[0]!.handler.keys).toEqual(['Escape'])
+  })
+
+  const generic = '<script lang="ts" generics="T extends Record<string, unknown>">'
+  it('reads a script whose opening tag holds a > (generics)', () => {
+    const doc = sv([
+      generic,
+      "  import { createFocusTrap } from 'focus-trap'",
+      '  let { items }: { items: T[] } = $props()',
+      "  document.body.style.overflow = 'hidden'",
+      '</script>',
+      '<ul>{#each items as item}<li>{String(item.label)}</li>{/each}</ul>'
+    ].join('\n'))
+    expect(doc.degraded).toEqual([])
+    expect(doc.imports).toEqual([{ name: 'createFocusTrap', from: 'focus-trap', line: 2 }])
+    expect(doc.script.styleWrites).toHaveLength(1)
+    expect(doc.nodes.map(n => n.name)).toEqual(['ul', 'li'])
+  })
+
+  it('a broken script under a generics tag still yields the template, never a throw', () => {
+    const doc = sv(`${generic}\n  import x from 'y'\n  const = = ;\n</script>\n<div role="dialog"></div>\n`)
+    expect(doc.nodes.map(n => n.name)).toEqual(['div'])
+    expect(doc.degraded?.map(d => d.code)).toContain('SCRIPT_PARSE_FAILED')
+  })
+
   it('a template error still throws', () => {
     expect(() => sv('<script>const a = 1</script>\n<div {#if}></div>')).toThrow()
   })

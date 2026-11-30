@@ -75,7 +75,14 @@ describe('vue handlers and script', () => {
     const n = sfc('<div @keydown.esc="show = false" @keyup.enter.prevent="save(); close()" @click.self="$event.target.close()" />').nodes[0]!
     expect(n.handlers[0]).toMatchObject({ event: 'keydown', keys: ['Escape'], writes: ['show'] })
     expect(n.handlers[1]).toMatchObject({ event: 'keyup', keys: ['Enter'], calls: ['save', 'close'] })
-    expect(n.handlers[2]).toMatchObject({ reads: ['target'], calls: ['close'] })
+    expect(n.handlers[2]).toMatchObject({ reads: ['target', 'currentTarget'], calls: ['close'] })
+  })
+
+  it('.self reads target like a hand-written target check', () => {
+    const n = sfc('<dialog ref="dlg" @click.self="dlg.close()" />').nodes[0]!
+    expect(n.handlers[0]).toMatchObject({
+      event: 'click', reads: ['target', 'currentTarget'], calls: ['close'], resolved: true
+    })
   })
 
   it('parses a TS script with angle-bracket assertions', () => {

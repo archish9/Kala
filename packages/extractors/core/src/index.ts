@@ -13,5 +13,5 @@ export {
   analyzeScript, emptyScriptContext, type ScriptContext, type AnalyzeOptions
 } from './script.js'
 export {
-  boundAttr, literalFromSource, joinScriptBlocks, type ScriptBlock
+  boundAttr, literalFromSource, joinScriptBlocks, readsTarget, type ScriptBlock
 } from './template.js'

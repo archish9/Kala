@@ -2,12 +2,12 @@ import { parse } from 'svelte/compiler'
 import {
   resolveTailwindClasses, parseInlineStyle, parseStyleSheet,
   declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, emptyScriptContext,
-  boundAttr, joinScriptBlocks,
+  boundAttr, joinScriptBlocks, readsTarget,
   type ElementKey, type CssRule, type ScriptBlock, type ScriptContext
 } from '@kala/extractor-core'
 import {
   makeNode, emptyStyleFacts, type AttrValue, type HandlerFact, type IRDoc,
-  type IRNode, type StyleFacts
+  type IRNode, type Listener, type StyleFacts
 } from '@kala/kernel/ir/types.js'
 import { known, unknown, type Fact } from '@kala/kernel/ir/fact.js'
 
@@ -77,7 +77,10 @@ const collectAttrs = (node: any, source: string, ctx: ScriptContext) => {
     if (a.type === 'SpreadAttribute') { attrsOpen = true; continue }
     if (a.type === 'OnDirective') {
       // Svelte 4 `on:keydown={…}`; a bare `on:click` only forwards the event.
-      if (a.expression) handlers.push(ctx.handlerFromExpression(src(a.expression), a.name.toLowerCase()))
+      if (!a.expression) continue
+      const h = ctx.handlerFromExpression(src(a.expression), a.name.toLowerCase())
+      if ((a.modifiers ?? []).includes('self')) readsTarget(h)
+      handlers.push(h)
       continue
     }
     if (a.type === 'BindDirective') {
@@ -115,13 +118,43 @@ const collectAttrs = (node: any, source: string, ctx: ScriptContext) => {
   return { attrs, handlers, attrsOpen }
 }
 
-const SCRIPT_RE = /(<script(?:\s[^>]*)?>)([\s\S]*?)<\/script\s*>/gi
+type Body = { start: number; content: string }
 
-/** Every `<script>` body (instance and module) with its offset in the file. */
-const scriptBodies = (source: string): Array<{ start: number; content: string }> =>
-  [...source.matchAll(SCRIPT_RE)].map(m => ({
-    start: m.index! + m[1]!.length, content: m[2]!
-  }))
+/**
+ * Every top-level `<script>` body by scanning the source, honouring quotes in
+ * the opening tag (`generics="T extends Record<string, unknown>"`). Used only
+ * when Svelte cannot parse the file; otherwise the AST gives exact offsets.
+ */
+const scanScriptBodies = (source: string): Body[] => {
+  const bodies: Body[] = []
+  const open = /<script(?=[\s>/])/gi
+  let m: RegExpExecArray | null
+  while ((m = open.exec(source)) !== null) {
+    let i = m.index + m[0].length
+    let quote: string | null = null
+    for (; i < source.length; i++) {
+      const c = source[i]!
+      if (quote) { if (c === quote) quote = null }
+      else if (c === '"' || c === "'") quote = c
+      else if (c === '>') break
+    }
+    const start = i + 1
+    const close = source.slice(start).search(/<\/script\s*>/i)
+    if (i >= source.length || close < 0) break
+    bodies.push({ start, content: source.slice(start, start + close) })
+    open.lastIndex = start + close
+  }
+  return bodies
+}
+
+/** Instance and module script bodies from a parsed component, in file order. */
+const astScriptBodies = (ast: any, source: string): Body[] =>
+  [ast.module, ast.instance]
+    .filter((s: any) => s?.content)
+    .map((s: any) => ({
+      start: s.content.start, content: source.slice(s.content.start, s.content.end)
+    }))
+    .sort((a, b) => a.start - b.start)
 
 /** Line-start offsets, for turning a source offset into line/col. */
 const lineStarts = (source: string): number[] => {
@@ -146,12 +179,12 @@ const locAt = (starts: number[], offset: number): { line: number; col: number } 
  * still worth extracting, so on failure the script bodies are blanked (lines
  * kept) and the parse retried; a template error still throws the original.
  */
-const parseTemplate = (
-  source: string, bodies: Array<{ start: number; content: string }>
-): { ast: any; scriptError: string | null } => {
+const parseComponent = (source: string): { ast: any; bodies: Body[]; scriptError: string | null } => {
   try {
-    return { ast: parse(source, { modern: true }), scriptError: null }
+    const ast = parse(source, { modern: true })
+    return { ast, bodies: astScriptBodies(ast, source), scriptError: null }
   } catch (err) {
+    const bodies = scanScriptBodies(source)
     if (bodies.length === 0) throw err
     let blanked = source
     for (const b of bodies) {
@@ -161,6 +194,7 @@ const parseTemplate = (
     try {
       return {
         ast: parse(blanked, { modern: true }),
+        bodies,
         scriptError: err instanceof Error ? err.message : String(err)
       }
     } catch {
@@ -169,9 +203,13 @@ const parseTemplate = (
   }
 }
 
+/** `<svelte:window onkeydown={…}>` and friends attach listeners, not element handlers. */
+const LISTENER_TARGETS: Record<string, Listener['target']> = {
+  SvelteWindow: 'window', SvelteDocument: 'document', SvelteBody: 'other'
+}
+
 export const extractSvelte = (source: string, file: string): IRDoc => {
-  const bodies = scriptBodies(source)
-  const { ast, scriptError } = parseTemplate(source, bodies)
+  const { ast, bodies, scriptError } = parseComponent(source)
   const starts = lineStarts(source)
   const blocks: ScriptBlock[] = bodies.map(b => ({
     content: b.content, line: locAt(starts, b.start).line
@@ -187,6 +225,7 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
       impact: 'the script failed to compile; its facts may be incomplete'
     })
   }
+  const listeners: Listener[] = [...ctx.script.listeners]
 
   const sheet: CssRule[] = ast.css?.content?.styles
     ? parseStyleSheet(ast.css.content.styles).rules
@@ -203,6 +242,14 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
     : FRAGMENTS.flatMap(k => node?.[k]?.type === 'Fragment' ? node[k].nodes ?? [] : [])
 
   const walk = (node: any, parentId: string | null): void => {
+    const listenerTarget = LISTENER_TARGETS[node?.type]
+    if (listenerTarget) {
+      const line = locAt(starts, node.start ?? 0).line
+      for (const handler of collectAttrs(node, source, ctx).handlers) {
+        listeners.push({ target: listenerTarget, handler, line })
+      }
+      return
+    }
     const isElement = node?.type === 'RegularElement' || node?.type === 'Component'
     if (!isElement) {
       for (const child of childrenOf(node)) walk(child, parentId)
@@ -271,6 +318,10 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
 
   return {
     file, framework: 'svelte', nodes, imports: ctx.imports, dataSources: [],
-    script: ctx.script, degraded
+    script: {
+      styleWrites: ctx.script.styleWrites,
+      listeners: listeners.sort((a, b) => a.line - b.line)
+    },
+    degraded
   }
 }

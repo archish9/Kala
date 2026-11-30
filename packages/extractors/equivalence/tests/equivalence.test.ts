@@ -206,3 +206,43 @@ describe('a broken script never hides the template', () => {
     })
   }
 })
+
+// ---------------------------------------------------------------------------
+// Drawer: a generic component, a global Escape listener (window.addEventListener
+// vs <svelte:window onkeydown>) and backdrop close (target check vs Vue .self).
+
+const loadDrawer = async (): Promise<Record<string, IRDoc>> => ({
+  react: extractReact(await read('drawer.tsx'), 'drawer.tsx'),
+  vue: extractVue(await read('drawer.vue'), 'drawer.vue'),
+  svelte: extractSvelte(await read('drawer.svelte'), 'drawer.svelte'),
+  html: extractHtml(await read('drawer.html'), 'drawer.html')
+})
+
+describe('cross-framework equivalence — drawer', () => {
+  it('parses every generic component without degrading', async () => {
+    for (const [name, doc] of Object.entries(await loadDrawer())) {
+      expect(doc.degraded ?? [], name).toEqual([])
+      expect(imports(doc), name).toEqual([])
+    }
+  })
+
+  it('records one window Escape keydown listener that does something', async () => {
+    for (const [name, doc] of Object.entries(await loadDrawer())) {
+      expect(doc.script.listeners.map(l => ({
+        target: l.target, event: l.handler.event, keys: l.handler.keys, resolved: l.handler.resolved
+      })), name).toEqual([{ target: 'window', event: 'keydown', keys: ['Escape'], resolved: true }])
+      expect(doc.script.listeners[0]!.handler.calls.length, name).toBeGreaterThan(0)
+    }
+  })
+
+  it('sees the same backdrop-close facts on <dialog>', async () => {
+    for (const [name, doc] of Object.entries(await loadDrawer())) {
+      const dialog = dialogEl(doc)!
+      expect(attrs(dialog), name).toEqual({})
+      const h = dialog.handlers.find(x => x.event === 'click')!
+      // HTML compares with `this`, not event.currentTarget: `target` is the shared fact.
+      expect(h.reads, name).toContain('target')
+      expect(h.calls, name).toContain('close')
+    }
+  })
+})
