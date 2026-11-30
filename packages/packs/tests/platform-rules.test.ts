@@ -28,7 +28,8 @@ describe('platform-replaces-library', () => {
     expect(f.map(x => [x.line, x.guide])).toEqual([
       [1, 'dialog'],
       [2, 'dialog'],
-      [3, 'prevent-page-scroll-under-modal-dialog']
+      [3, 'prevent-page-scroll-under-modal-dialog'],
+      [4, 'dialog']
     ])
     expect(f[0]!.sev).toBe('warn')
     expect(f[0]!.fix).toContain('Use <dialog> instead. Read platform guide `dialog` before changing it.')
