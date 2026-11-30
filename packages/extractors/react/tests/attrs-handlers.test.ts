@@ -44,6 +44,11 @@ describe('react attrs', () => {
     expect(val(n.attrs.switch)).toBe(true)
     expect(n.attrs.className).toBeUndefined()
   })
+  it('drops key and ref, which never reach the DOM', () => {
+    const n = ex('const A = (r) => <li key="a" ref={r} role="option" />').nodes[0]!
+    expect(Object.keys(n.attrs)).toEqual(['role'])
+    expect(n.attrsOpen).toBe(false)
+  })
   it('components get attrs too; namespaced names kept', () => {
     const n = ex('const A = () => <Input type="password" xlink:href="#a" />').nodes[0]!
     expect(n.kind).toBe('component')

@@ -51,6 +51,8 @@ const collectAttrs = (
     const raw: string = a.name.type === 'JSXNamespacedName'
       ? `${a.name.namespace.name}:${a.name.name.name}`
       : a.name.name
+    // React consumes key and ref itself; neither reaches the DOM.
+    if (raw === 'key' || raw === 'ref') continue
     const v = a.value
     if (/^on[A-Za-z]/.test(raw)) {
       if (v?.type === 'JSXExpressionContainer' && v.expression.type !== 'JSXEmptyExpression') {
@@ -165,6 +167,7 @@ export const extractReact = (source: string, file: string): IRDoc => {
     nodes,
     imports: scriptCtx.imports,
     script: scriptCtx.script,
+    degraded: scriptCtx.degraded,
     dataSources: collectDataSources(ast, source, branchRecords),
     branches: branchRecords.map(r => r.branch)
   }

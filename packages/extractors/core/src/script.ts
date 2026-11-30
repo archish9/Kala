@@ -24,11 +24,26 @@ export type ScriptContext = {
   degraded: Degraded[]
   /** Handler from an expression's source, e.g. "e => e.key === 'Escape' && close()" or "onKey". */
   handlerFromExpression(src: string, event: string): HandlerFact
-  /** Handler from statement source, e.g. HTML onclick="dialog.close(); return false". */
-  handlerFromStatements(src: string, event: string): HandlerFact
+  /**
+   * Handler from statement source, e.g. HTML onclick="dialog.close(); return false".
+   * `param` names the implicit event: `event` in HTML, `$event` in a Vue template.
+   */
+  handlerFromStatements(src: string, event: string, param?: string): HandlerFact
+}
+
+export type AnalyzeOptions = {
+  /** Added to every recorded line: where this source starts in its file, minus one. */
+  lineOffset: number
+  /** 'script' for a classic (non-module) HTML <script>: sloppy-mode syntax is legal there. */
+  sourceType?: 'module' | 'script'
 }
 
 const PLUGINS: ParserPlugin[] = ['typescript', 'jsx']
+/**
+ * Retried when the first parse is fatal: `<HTMLElement>x` assertions only parse
+ * without `jsx`, and decorators (`@Component`) need a decorators plugin.
+ */
+const TS_FALLBACK_PLUGINS: ParserPlugin[] = ['typescript', 'decorators-legacy']
 
 /** Hooks whose first argument is the function that actually runs. */
 const WRAPPING_HOOKS = new Set(['useCallback', 'useEvent', 'useEffectEvent'])
@@ -47,9 +62,9 @@ const makeContext = (
       return unresolvedHandler(event)
     }
   },
-  handlerFromStatements(src, event) {
+  handlerFromStatements(src, event, param = 'event') {
     try {
-      const fn: AnyNode = parse(`function __h(event){\n${src}\n}`, {
+      const fn: AnyNode = parse(`function __h(${param}){\n${src}\n}`, {
         sourceType: 'module', plugins: PLUGINS
       }).program.body[0]
       return handlerFromFunction(fn, event, 0, table)
@@ -108,7 +123,22 @@ const failedContext = (err: unknown): ScriptContext => {
   return empty
 }
 
-export const analyzeScript = (code: string, opts: { lineOffset: number }): ScriptContext => {
+const parseScript = (code: string, opts: AnalyzeOptions): AnyNode => {
+  const sourceType = opts.sourceType ?? 'module'
+  try {
+    return parse(code, { sourceType, plugins: PLUGINS, errorRecovery: true })
+  } catch (err) {
+    // TS-only syntax the jsx plugin cannot accept; one retry, else the first error.
+    if (!/<[A-Za-z_$][\w$.]*(<[^>]*>)?(\[\])*>|(^|\s)@[A-Za-z_$]/m.test(code)) throw err
+    try {
+      return parse(code, { sourceType, plugins: TS_FALLBACK_PLUGINS, errorRecovery: true })
+    } catch {
+      throw err
+    }
+  }
+}
+
+export const analyzeScript = (code: string, opts: AnalyzeOptions): ScriptContext => {
   try {
     return analyze(code, opts)
   } catch (err) {
@@ -117,8 +147,8 @@ export const analyzeScript = (code: string, opts: { lineOffset: number }): Scrip
   }
 }
 
-const analyze = (code: string, opts: { lineOffset: number }): ScriptContext => {
-  const ast: AnyNode = parse(code, { sourceType: 'module', plugins: PLUGINS, errorRecovery: true })
+const analyze = (code: string, opts: AnalyzeOptions): ScriptContext => {
+  const ast: AnyNode = parseScript(code, opts)
 
   // errorRecovery yields a usable AST for recoverable errors; keep its facts
   // but still say the script did not parse cleanly.

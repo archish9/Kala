@@ -272,6 +272,43 @@ describe('analyzeScript — failure', () => {
     expect(ctx.script.styleWrites).toHaveLength(1)
   })
 
+  it('parses a classic script in sloppy mode when asked', () => {
+    const code = "<!-- legacy guard\nwith (opts) { x = 1 }\nvar n = 010\ndocument.body.style.overflow = 'hidden'"
+    expect(analyzeScript(code, at0).degraded[0]?.code).toBe('SCRIPT_PARSE_FAILED')
+    const ctx = analyzeScript(code, { lineOffset: 0, sourceType: 'script' })
+    expect(ctx.degraded).toEqual([])
+    expect(ctx.script.styleWrites).toEqual([
+      { target: 'body', prop: 'overflow', value: 'hidden', line: 4 }
+    ])
+  })
+
+  it('falls back for TS angle-bracket assertions', () => {
+    const ctx = analyzeScript(
+      "import { a } from 'b'\nconst el = <HTMLElement>document.querySelector('x')\ndocument.body.style.overflow = 'hidden'",
+      at0
+    )
+    expect(ctx.degraded).toEqual([])
+    expect(ctx.imports).toEqual([{ name: 'a', from: 'b', line: 1 }])
+    expect(ctx.script.styleWrites).toHaveLength(1)
+  })
+
+  it('falls back for class-component decorators', () => {
+    const ctx = analyzeScript([
+      "import { Component, Vue } from 'vue-property-decorator'",
+      '@Component',
+      "export default class Modal extends Vue { mounted() { document.body.style.overflow = 'hidden' } }"
+    ].join('\n'), at0)
+    expect(ctx.degraded).toEqual([])
+    expect(ctx.imports.map(i => i.name)).toEqual(['Component', 'Vue'])
+    expect(ctx.script.styleWrites).toHaveLength(1)
+  })
+
+  it('names the implicit event parameter of inline statements', () => {
+    const ctx = analyzeScript('', at0)
+    expect(ctx.handlerFromStatements("if ($event.key === 'Escape') close(); log()", 'keydown', '$event'))
+      .toMatchObject({ keys: ['Escape'], calls: ['close', 'log'], resolved: true })
+  })
+
   it('emptyScriptContext has no facts', () => {
     const ctx = emptyScriptContext()
     expect(ctx.imports).toEqual([])

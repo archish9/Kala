@@ -1,4 +1,5 @@
 import { absent, type Fact } from './fact.js'
+import type { Degraded } from '../engine/rule-types.js'
 
 export type Len = { px: number }
 export type Box = { top: number; right: number; bottom: number; left: number }
@@ -97,6 +98,8 @@ export type IRDoc = {
   dataSources: DataSource[]
   script: ScriptFacts
   branches?: Branch[]
+  /** Partial-analysis notes, e.g. SCRIPT_PARSE_FAILED; `verify` surfaces them. */
+  degraded?: Degraded[]
 }
 
 export const makeNode = (

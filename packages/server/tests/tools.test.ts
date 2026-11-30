@@ -91,6 +91,17 @@ describe('verify', () => {
     expect(r.findings).toEqual([])
   })
 
+  it('surfaces a broken <script> as degraded and still checks the template', async () => {
+    await writeFile(join(dir, 'src/Broken.vue'),
+      '<script setup>\nconst = = ;\n</script>\n<template><div class="p-[13px]">x</div></template>\n')
+    const r = await verify(dir, ['src/Broken.vue'])
+    expect(r.degraded).toContainEqual(expect.objectContaining({
+      code: 'SCRIPT_PARSE_FAILED', path: 'src/Broken.vue'
+    }))
+    expect(r.degraded.some(d => d.code === 'PARSE_FAILED')).toBe(false)
+    expect(r.findings.map(f => f.rule)).toContain('space-off-scale')
+  })
+
   it('refuses a path outside the project root', async () => {
     await expect(verify(dir, ['../../etc/passwd'])).rejects.toThrow(/outside/i)
   })

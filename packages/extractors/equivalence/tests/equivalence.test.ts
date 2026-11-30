@@ -5,7 +5,7 @@ import { extractReact } from '@kala/extractor-react'
 import { extractVue } from '@kala/extractor-vue'
 import { extractSvelte } from '@kala/extractor-svelte'
 import { extractHtml } from '@kala/extractor-html'
-import type { IRDoc, StyleFacts } from '@kala/kernel/ir/types.js'
+import type { IRDoc, IRNode, StyleFacts } from '@kala/kernel/ir/types.js'
 
 const DIR = join(import.meta.dirname, 'fixtures')
 const read = (name: string) => readFile(join(DIR, name), 'utf8')
@@ -86,4 +86,123 @@ describe('cross-framework equivalence', () => {
       expect(doc.nodes[0]!.children, name).toHaveLength(2)
     }
   })
+})
+
+// ---------------------------------------------------------------------------
+// Overlay: attributes, handlers and script facts must agree across frameworks.
+
+const loadOverlay = async (): Promise<Record<string, IRDoc>> => ({
+  react: extractReact(await read('overlay.tsx'), 'overlay.tsx'),
+  vue: extractVue(await read('overlay.vue'), 'overlay.vue'),
+  svelte: extractSvelte(await read('overlay.svelte'), 'overlay.svelte'),
+  html: extractHtml(await read('overlay.html'), 'overlay.html')
+})
+
+/** Each framework's own runtime import is idiom, not a fact about the UI. */
+const FRAMEWORK_MODULES = /^(react|vue|svelte)(\/|$)/
+
+const imports = (d: IRDoc) => d.imports
+  .filter(i => !FRAMEWORK_MODULES.test(i.from))
+  .map(({ name, from }) => ({ name, from }))
+
+const styleWrites = (d: IRDoc) => d.script.styleWrites.map(({ line: _, ...w }) => w)
+
+const attrs = (n: IRNode | undefined): unknown => {
+  if (!n) throw new Error('node not found')
+  return JSON.parse(JSON.stringify(n.attrs, (k, v) => k === 'origin' ? undefined : v))
+}
+
+const dialogDiv = (d: IRDoc) => d.nodes.find(n => n.name === 'div'
+  && n.attrs.role?.state === 'known' && n.attrs.role.value === 'dialog')
+const passwordInput = (d: IRDoc) => d.nodes.find(n => n.name === 'input')
+const dialogEl = (d: IRDoc) => d.nodes.find(n => n.name === 'dialog')
+
+describe('cross-framework equivalence — overlay', () => {
+  it('records the same imports (framework runtime aside)', async () => {
+    for (const [name, doc] of Object.entries(await loadOverlay())) {
+      expect(imports(doc), name).toEqual([{ name: 'createFocusTrap', from: 'focus-trap' }])
+      expect(doc.imports.every(i => i.line > 0), name).toBe(true)
+    }
+  })
+
+  it('records the same body style writes', async () => {
+    for (const [name, doc] of Object.entries(await loadOverlay())) {
+      expect(styleWrites(doc), name)
+        .toEqual([{ target: 'body', prop: 'overflow', value: 'hidden' }])
+    }
+  })
+
+  it('reads identical attributes on the dialog div, password input and <dialog>', async () => {
+    const docs = await loadOverlay()
+    const ref = docs.react!
+    expect(attrs(dialogDiv(ref))).toEqual({
+      role: { state: 'known', value: 'dialog' },
+      'aria-modal': { state: 'known', value: 'true' }
+    })
+    expect(attrs(passwordInput(ref))).toEqual({
+      type: { state: 'known', value: 'password' },
+      name: { state: 'known', value: 'password' }
+    })
+    expect(attrs(dialogEl(ref))).toEqual({})
+    for (const [name, doc] of Object.entries(docs)) {
+      expect(attrs(dialogDiv(doc)), `${name} div`).toEqual(attrs(dialogDiv(ref)))
+      expect(attrs(passwordInput(doc)), `${name} input`).toEqual(attrs(passwordInput(ref)))
+      expect(attrs(dialogEl(doc)), `${name} dialog`).toEqual(attrs(dialogEl(ref)))
+      expect(dialogDiv(doc)!.attrsOpen, name).toBe(false)
+    }
+  })
+
+  it('sees an Escape keydown handler that does something on the dialog div', async () => {
+    for (const [name, doc] of Object.entries(await loadOverlay())) {
+      const div = dialogDiv(doc)!
+      const h = div.handlers.find(x => x.event === 'keydown')
+      expect(h, name).toBeDefined()
+      expect(h!.keys, name).toContain('Escape')
+      expect(h!.calls.length + h!.writes.length, name).toBeGreaterThan(0)
+      expect(div.attrs.onkeydown, name).toBeUndefined()
+    }
+  })
+
+  it('sees a click handler on <dialog> that reads target and calls close', async () => {
+    for (const [name, doc] of Object.entries(await loadOverlay())) {
+      const h = dialogEl(doc)!.handlers.find(x => x.event === 'click')
+      expect(h, name).toBeDefined()
+      expect(h!.reads, name).toContain('target')
+      expect(h!.calls, name).toContain('close')
+    }
+  })
+
+  it('reports no degraded entries for well-formed sources', async () => {
+    for (const [name, doc] of Object.entries(await loadOverlay())) {
+      expect(doc.degraded ?? [], name).toEqual([])
+    }
+  })
+})
+
+describe('a broken script never hides the template', () => {
+  const broken = 'import { createFocusTrap } from "focus-trap"\nconst = = ;\n'
+  const cases: Array<[string, () => IRDoc]> = [
+    ['vue', () => extractVue(
+      `<script setup>\n${broken}</script>\n<template>\n  <div role="dialog"><input type="password"></div>\n</template>\n`,
+      'broken.vue'
+    )],
+    ['svelte', () => extractSvelte(
+      `<script>\n${broken}</script>\n\n<div role="dialog"><input type="password"></div>\n`,
+      'broken.svelte'
+    )],
+    ['html', () => extractHtml(
+      `<div role="dialog"><input type="password"></div>\n<script type="module">\n${broken}</script>\n`,
+      'broken.html'
+    )]
+  ]
+
+  for (const [name, extract] of cases) {
+    it(`${name}: keeps template nodes and reports SCRIPT_PARSE_FAILED`, () => {
+      const doc = extract()
+      expect(doc.nodes.map(n => n.name)).toEqual(expect.arrayContaining(['div', 'input']))
+      expect(dialogDiv(doc)).toBeDefined()
+      expect(doc.degraded?.map(d => d.code)).toContain('SCRIPT_PARSE_FAILED')
+      expect(doc.script).toEqual({ styleWrites: [], listeners: [] })
+    })
+  }
 })

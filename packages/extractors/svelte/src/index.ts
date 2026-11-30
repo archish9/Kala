@@ -1,12 +1,15 @@
 import { parse } from 'svelte/compiler'
 import {
   resolveTailwindClasses, parseInlineStyle, parseStyleSheet,
-  declsToStyleFacts, rulesFor, mergeFacts, type ElementKey, type CssRule
+  declsToStyleFacts, rulesFor, mergeFacts, analyzeScript, emptyScriptContext,
+  boundAttr, joinScriptBlocks,
+  type ElementKey, type CssRule, type ScriptBlock, type ScriptContext
 } from '@kala/extractor-core'
 import {
-  makeNode, emptyStyleFacts, type IRDoc, type IRNode, type StyleFacts
+  makeNode, emptyStyleFacts, type AttrValue, type HandlerFact, type IRDoc,
+  type IRNode, type StyleFacts
 } from '@kala/kernel/ir/types.js'
-import { unknown } from '@kala/kernel/ir/fact.js'
+import { known, unknown, type Fact } from '@kala/kernel/ir/fact.js'
 
 const allUnknown = (): StyleFacts => {
   const s = emptyStyleFacts()
@@ -51,8 +54,139 @@ const readAttr = (node: any, name: string): AttrRead => {
   return { value: null, dynamic: true }
 }
 
+/** The static value of an ESTree literal expression, else undefined. */
+const literalOf = (e: any): string | boolean | undefined => {
+  if (e?.type === 'Literal' && (typeof e.value === 'string' || typeof e.value === 'boolean')) {
+    return e.value
+  }
+  if (e?.type === 'TemplateLiteral' && e.expressions.length === 0) {
+    return e.quasis.map((q: any) => q.value.cooked ?? '').join('')
+  }
+  return undefined
+}
+
+/** Directives that bind something other than a DOM attribute. */
+const NOT_ATTR_BINDINGS = new Set(['this', 'group'])
+
+const collectAttrs = (node: any, source: string, ctx: ScriptContext) => {
+  const attrs: Record<string, Fact<AttrValue>> = {}
+  const handlers: HandlerFact[] = []
+  let attrsOpen = false
+  const src = (n: any): string => source.slice(n.start, n.end)
+  for (const a of node.attributes ?? []) {
+    if (a.type === 'SpreadAttribute') { attrsOpen = true; continue }
+    if (a.type === 'OnDirective') {
+      // Svelte 4 `on:keydown={…}`; a bare `on:click` only forwards the event.
+      if (a.expression) handlers.push(ctx.handlerFromExpression(src(a.expression), a.name.toLowerCase()))
+      continue
+    }
+    if (a.type === 'BindDirective') {
+      // `bind:open` keeps the attribute in sync with state: present, value unknown.
+      if (!NOT_ATTR_BINDINGS.has(a.name)) attrs[a.name] = unknown('dynamic-expression')
+      continue
+    }
+    if (a.type !== 'Attribute') continue
+
+    const name: string = a.name
+    const v = a.value
+    const parts: any[] | null = Array.isArray(v) ? v : null
+    const isStatic = parts !== null && parts.every(p => p.type === 'Text')
+    const text = isStatic ? parts!.map(p => p.data).join('') : null
+    // A lone `{expr}`, quoted or not.
+    const tag = v?.type === 'ExpressionTag' ? v
+      : parts?.length === 1 && parts[0].type === 'ExpressionTag' ? parts[0] : null
+
+    if (/^on[a-z]/i.test(name)) {
+      // Svelte 5 `onkeydown={…}`; a static string is a DOM inline handler.
+      const event = name.slice(2).toLowerCase()
+      if (tag) handlers.push(ctx.handlerFromExpression(src(tag.expression), event))
+      else if (text !== null) handlers.push(ctx.handlerFromStatements(text, event))
+      continue
+    }
+
+    const origin = { kind: 'attribute' as const, raw: src(a) }
+    let fact: Fact<AttrValue> | null
+    if (v === true) fact = known(true, origin)
+    else if (text !== null) fact = known(text, origin)
+    else if (tag) fact = boundAttr(name, literalOf(tag.expression), origin)
+    else fact = unknown('dynamic-expression')
+    if (fact !== null) attrs[name] = fact
+  }
+  return { attrs, handlers, attrsOpen }
+}
+
+const SCRIPT_RE = /(<script(?:\s[^>]*)?>)([\s\S]*?)<\/script\s*>/gi
+
+/** Every `<script>` body (instance and module) with its offset in the file. */
+const scriptBodies = (source: string): Array<{ start: number; content: string }> =>
+  [...source.matchAll(SCRIPT_RE)].map(m => ({
+    start: m.index! + m[1]!.length, content: m[2]!
+  }))
+
+/** Line-start offsets, for turning a source offset into line/col. */
+const lineStarts = (source: string): number[] => {
+  const starts = [0]
+  for (let i = 0; i < source.length; i++) if (source[i] === '\n') starts.push(i + 1)
+  return starts
+}
+
+const locAt = (starts: number[], offset: number): { line: number; col: number } => {
+  let lo = 0
+  let hi = starts.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1
+    if (starts[mid]! <= offset) lo = mid
+    else hi = mid - 1
+  }
+  return { line: lo + 1, col: offset - starts[lo]! }
+}
+
+/**
+ * Svelte's parser throws on a syntax error inside `<script>`. The template is
+ * still worth extracting, so on failure the script bodies are blanked (lines
+ * kept) and the parse retried; a template error still throws the original.
+ */
+const parseTemplate = (
+  source: string, bodies: Array<{ start: number; content: string }>
+): { ast: any; scriptError: string | null } => {
+  try {
+    return { ast: parse(source, { modern: true }), scriptError: null }
+  } catch (err) {
+    if (bodies.length === 0) throw err
+    let blanked = source
+    for (const b of bodies) {
+      blanked = blanked.slice(0, b.start) + b.content.replace(/[^\n]/g, ' ')
+        + blanked.slice(b.start + b.content.length)
+    }
+    try {
+      return {
+        ast: parse(blanked, { modern: true }),
+        scriptError: err instanceof Error ? err.message : String(err)
+      }
+    } catch {
+      throw err
+    }
+  }
+}
+
 export const extractSvelte = (source: string, file: string): IRDoc => {
-  const ast = parse(source, { modern: true }) as any
+  const bodies = scriptBodies(source)
+  const { ast, scriptError } = parseTemplate(source, bodies)
+  const starts = lineStarts(source)
+  const blocks: ScriptBlock[] = bodies.map(b => ({
+    content: b.content, line: locAt(starts, b.start).line
+  }))
+  const ctx = blocks.length > 0
+    ? analyzeScript(joinScriptBlocks(blocks), { lineOffset: 0 })
+    : emptyScriptContext()
+  const degraded = [...ctx.degraded]
+  if (scriptError !== null && degraded.length === 0) {
+    // Svelte rejected the script though Babel did not: still say so.
+    degraded.push({
+      code: 'SCRIPT_PARSE_FAILED', detail: scriptError,
+      impact: 'the script failed to compile; its facts may be incomplete'
+    })
+  }
 
   const sheet: CssRule[] = ast.css?.content?.styles
     ? parseStyleSheet(ast.css.content.styles).rules
@@ -61,8 +195,12 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
   const nodes: IRNode[] = []
   let seq = 0
 
-  const childrenOf = (node: any): any[] =>
-    node?.fragment?.nodes ?? node?.nodes ?? []
+  // Blocks keep their markup in fragments: {#if} consequent/alternate, {#each}
+  // body/fallback, {#await} pending/then/catch, {#key} and elements fragment.
+  const FRAGMENTS = ['fragment', 'consequent', 'alternate', 'body', 'fallback', 'pending', 'then', 'catch']
+  const childrenOf = (node: any): any[] => node?.type === 'Fragment'
+    ? node.nodes ?? []
+    : FRAGMENTS.flatMap(k => node?.[k]?.type === 'Fragment' ? node[k].nodes ?? [] : [])
 
   const walk = (node: any, parentId: string | null): void => {
     const isElement = node?.type === 'RegularElement' || node?.type === 'Component'
@@ -107,14 +245,19 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
       (c: any) => c.type === 'Text' && String(c.data).trim().length > 0
     )
 
+    const { attrs, handlers, attrsOpen } = collectAttrs(node, source, ctx)
+
     nodes.push(makeNode({
       id,
       name: tag,
       kind: /^[A-Z]/.test(tag) ? 'component' : 'element',
       parent: parentId,
       style: layers.length > 0 ? mergeFacts(layers) : emptyStyleFacts(),
+      attrs,
+      attrsOpen,
+      handlers,
       text: textChild ? String(textChild.data).trim() : null,
-      loc: { line: 1, col: 0 }
+      loc: locAt(starts, node.start ?? 0)
     }))
 
     if (parentId) {
@@ -126,5 +269,8 @@ export const extractSvelte = (source: string, file: string): IRDoc => {
 
   for (const child of childrenOf(ast.fragment)) walk(child, null)
 
-  return { file, framework: 'svelte', nodes, imports: [], dataSources: [], script: { styleWrites: [], listeners: [] } }
+  return {
+    file, framework: 'svelte', nodes, imports: ctx.imports, dataSources: [],
+    script: ctx.script, degraded
+  }
 }

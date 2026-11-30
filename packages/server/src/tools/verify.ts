@@ -58,7 +58,10 @@ export const verify = async (
     }
 
     try {
-      docs.push(extract(src, rel))
+      const doc = extract(src, rel)
+      docs.push(doc)
+      // A partially analysed file (e.g. an unparseable <script>) still runs.
+      for (const d of doc.degraded ?? []) degraded.push({ ...d, path: d.path ?? rel })
     } catch (err) {
       degraded.push({
         code: 'PARSE_FAILED', path: rel,
