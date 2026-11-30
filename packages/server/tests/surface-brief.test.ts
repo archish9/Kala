@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { mkdtemp, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { surfaceBrief } from '../src/tools/surface-brief.js'
+import { surfaceBrief, fallthroughQuery } from '../src/tools/surface-brief.js'
 import { systemBootstrap } from '../src/tools/system-bootstrap.js'
 
 let dir: string
@@ -77,6 +77,55 @@ describe('surface_brief', () => {
     expect(r.surface).toBeNull()
     expect(r.degraded.map(d => d.code)).toContain('SURFACE_UNKNOWN')
     expect(r.platform!.guides.map(g => g.id)).toContain('dialog')
+  })
+
+  const ids = async (input: string): Promise<string[] | null> =>
+    (await surfaceBrief(dir, input)).platform?.guides.map(g => g.id) ?? null
+  const noise = (id: string): boolean => /page-load|foreground|visibility/.test(id)
+
+  it.each(['profile page', 'pricing page'])(
+    'does not answer "%s" with page-load / visibility guides', async input => {
+      expect((await ids(input)) ?? []).not.toSatisfy((xs: string[]) => xs.some(noise))
+    })
+
+  it('reduces a route path to its folder name before searching', async () => {
+    const got = (await ids('src/app/billing/page.tsx')) ?? []
+    expect(got).not.toContain('persistent-app-tours')
+    expect(got).not.toContain('app-menus')
+  })
+
+  it('reduces a component path to its file stem before searching', async () => {
+    expect(await ids('src/components/Modal.tsx')).toContain('dialog')
+  })
+
+  it('still finds dialog for a component description', async () => {
+    expect(await ids('delete confirmation modal')).toContain('dialog')
+  })
+
+  it('drops scaffolding words from a free-text request', async () => {
+    const got = (await ids('settings page with delete account')) ?? []
+    expect(got.some(id => id.includes('page-load-performance'))).toBe(false)
+  })
+
+  it('returns platform: null when only scaffolding words remain', async () => {
+    expect(await ids('src/app/page.tsx')).toBeNull()
+    expect(await ids('index page')).toBeNull()
+  })
+
+  it('fallthroughQuery reduces paths and drops scaffolding', () => {
+    expect(fallthroughQuery('src/components/Modal.tsx')).toBe('modal')
+    expect(fallthroughQuery('src/app/billing/page.tsx')).toBe('billing')
+    expect(fallthroughQuery('src/app/(shop)/cart/[id]/page.tsx')).toBe('cart')
+    expect(fallthroughQuery('src/components/DeleteDialog.vue')).toBe('delete dialog')
+    expect(fallthroughQuery('profile page')).toBe('profile')
+    expect(fallthroughQuery('sign up')).toBe('sign')
+    expect(fallthroughQuery('src/app/page.tsx')).toBeNull()
+  })
+
+  it('says platform guidance came from a search when no surface matched', async () => {
+    const r = await surfaceBrief(dir, 'delete confirmation modal')
+    const impact = r.degraded.find(d => d.code === 'SURFACE_UNKNOWN')!.impact
+    expect(impact).toMatch(/search/)
   })
 
   it('returns platform: null for nonsense', async () => {
